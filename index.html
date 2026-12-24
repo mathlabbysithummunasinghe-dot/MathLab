@@ -1175,7 +1175,7 @@
             const title = titleEl.value.trim();
             const url = linkEl.value.trim();
             if (!url) { showToast("Add a video file or paste a video link first", 'error'); return; }
-            shortVideos.push({ id: uid(), title: title || 'Untitled', url, createdAt: Date.now() });
+            shortVideos.push({ id: uid(), title: title || 'Untitled', series: document.getElementById('admin-video-series').value.trim(), url, createdAt: Date.now() });
             try {
                 saveShortVideos();
                 cloudPush();
@@ -1492,6 +1492,70 @@
             }
         }
     </script>
+<style id="light-theme">
+body{background:#f7f8fc!important;color:#1e293b}
+:is([class*="bg-[#161224]"],[class*="bg-[#100d1a]"],[class*="bg-[#1a1528]"]){background-color:#fff!important;border-color:#e6e8f0!important;box-shadow:0 2px 10px rgba(30,41,59,.06)}
+:is([class*="bg-[#0f0c1a]"],[class*="bg-[#0b0914]"],[class*="bg-slate-9"],[class*="bg-slate-800"],[class*="bg-indigo-950/"]){background-color:#f1f3f9!important;border-color:#e2e5ef!important}
+[class*="border-slate-"]{border-color:#e2e5ef!important}
+[class*="text-slate-1"],[class*="text-slate-2"],[class*="text-slate-3"]{color:#334155!important}
+[class*="text-slate-4"],[class*="text-slate-5"]{color:#64748b!important}
+[class*="text-indigo-1"],[class*="text-indigo-2"],[class*="text-indigo-3"],[class*="text-purple-3"]{color:#4338ca!important}
+[class*="text-yellow-"],[class*="text-amber-3"]{color:#b45309!important}
+[class*="text-emerald-3"],[class*="text-emerald-4"]{color:#047857!important}
+.text-white{color:#0f172a!important}
+:is([class*="bg-gradient"],[class~="bg-indigo-600"],[class~="bg-rose-600"],[class~="bg-rose-500"],[class~="bg-emerald-600"]):not([class*="bg-[#"]),:is([class*="bg-gradient"],[class~="bg-indigo-600"],[class~="bg-rose-600"],[class~="bg-emerald-600"]):not([class*="bg-[#"]) :is(.text-white,[class*="text-indigo-"],[class*="text-slate-"],[class*="text-yellow-"]){color:#fff!important}
+input,select,textarea{color:#0f172a!important}
+#app-sidebar .sidebar-link{color:#334155}
+#app-sidebar .sidebar-link.active{background:#eef0ff;color:#3730a3}
+#app-sidebar .sidebar-link>i{width:2rem!important;height:2rem;display:inline-flex;align-items:center;justify-content:center;border-radius:.6rem;color:#fff!important;background:#4f46e5;flex:none}
+#app-sidebar .sidebar-link:nth-child(6n+1)>i{background:#0ea5e9}#app-sidebar .sidebar-link:nth-child(6n+2)>i{background:#db2777}#app-sidebar .sidebar-link:nth-child(6n+3)>i{background:#4f46e5}#app-sidebar .sidebar-link:nth-child(6n+4)>i{background:#059669}#app-sidebar .sidebar-link:nth-child(6n+5)>i{background:#d97706}
+.cs-head,.cs-bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+.cs-head h2{font-size:1.5rem;font-weight:800;color:#0f172a}.cs-head small{font-weight:600;color:#64748b;font-size:.9rem}
+#cs-search{flex:1;min-width:12rem;background:#fff;border:1px solid #e2e5ef;border-radius:.75rem;padding:.65rem 1rem}
+.cs-tabs{display:flex;background:#eceef5;border-radius:.75rem;padding:.25rem}
+.cs-tabs button{padding:.4rem .9rem;border-radius:.55rem;font-size:.8rem;font-weight:700;color:#475569;cursor:pointer}
+.cs-tabs button.on{background:#fff;color:#3730a3;box-shadow:0 1px 4px rgba(30,41,59,.12)}
+#cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1.25rem}
+.cs-card{background:#fff;border:1px solid #e6e8f0;border-radius:1rem;overflow:hidden}
+.cs-banner{aspect-ratio:16/9;padding:1rem;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.cs-banner span{font-weight:700}.cs-banner strong{font-size:2.2rem;font-weight:900;line-height:1}.cs-banner em{font-style:normal;font-size:.8rem}
+.cs-banner.g8{background:linear-gradient(135deg,#047857,#059669)}.cs-banner.g10{background:linear-gradient(135deg,#1d4ed8,#0369a1)}.cs-banner.g11{background:linear-gradient(135deg,#4338ca,#7c3aed)}
+.cs-body{padding:1rem}.cs-body h3{font-weight:800;color:#0f172a}.cs-body p{font-size:.8rem;color:#64748b}
+.cs-body button{margin-top:.75rem;width:100%;padding:.6rem;border-radius:.7rem;background:#4f46e5;color:#fff;font-weight:700;font-size:.85rem;cursor:pointer}
+body>header,body>nav,header,#page-shell>nav{background:#fff!important;border-color:#e6e8f0!important}
+#welcome-card{background:linear-gradient(120deg,#eef2ff,#fdf2f8)!important;border-color:#e0e7ff!important;box-shadow:none!important}
+#welcome-card .dashboard-banner-layer{display:none}
+#welcome-card :is([class*="bg-[#"],[class*="bg-slate-9"],[class*="bg-black/"]){background-color:#fff!important;border-color:#e2e5ef!important}
+#welcome-card#welcome-card :is(h1,h2,h3,h4,p,span,div,button,a){color:#1e293b!important}
+#welcome-card#welcome-card#welcome-card [class*="bg-gradient"],#welcome-card#welcome-card#welcome-card [class*="bg-gradient"] *{color:#fff!important}
+#portal-hero{text-align:center;padding:2.5rem 1rem;border-radius:1.25rem;background:#fff;border:1px solid #e6e8f0}
+#portal-hero p{letter-spacing:.4em;font-weight:700;color:#475569}#portal-hero h1{font-size:clamp(2rem,5vw,3.75rem);font-weight:900;color:#1e293b;line-height:1.1}#portal-hero h1 span{color:#d99a00}#portal-hero em{font-style:normal;font-size:1.1rem;color:#64748b}
+#short-videos-section{display:none!important}
+#study-videos{background:#fff;border:1px solid #e6e8f0;border-radius:1.25rem;padding:1.25rem;min-width:0}#study-videos h2{font-size:1.2rem;font-weight:800;color:#0f172a}
+#sv-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}#sv-tabs button{padding:.45rem 1rem;border-radius:999px;border:1px solid #e2e5ef;font-size:.8rem;font-weight:700;color:#334155;cursor:pointer}#sv-tabs button.on{background:#e11d48;border-color:#e11d48;color:#fff}
+#sv-row{display:flex;gap:.9rem;overflow-x:auto;padding-bottom:.5rem}
+#sv-row button{flex:0 0 10rem;aspect-ratio:9/16;border-radius:.9rem;overflow:hidden;position:relative;background:#0f172a;cursor:pointer}#sv-row img,#sv-row video{width:100%;height:100%;object-fit:cover}
+#sv-row span{position:absolute;left:0;right:0;bottom:0;padding:1.5rem .6rem .6rem;font-size:.75rem;font-weight:700;color:#fff;background:linear-gradient(transparent,#000c)}
+/* MathLab identity: ink, red, yellow */
+body{background:#f4f4f6!important}
+header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[class*="bg-gradient"]{background:#0d0d0f!important}
+#welcome-card#welcome-card{background-color:#0d0d0f!important;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px)!important;background-size:28px 28px!important;border:0!important;border-left:10px solid #e5142b!important}
+#welcome-card#welcome-card :is(h1,h2,h3,h4,p,span,div,button,a){color:#fff!important}
+#welcome-card#welcome-card h1::after,#welcome-card#welcome-card h2::after{content:" +";color:#ffc400}
+#welcome-card#welcome-card #student-zoom-box,#welcome-card#welcome-card #student-zoom-box [class*="bg-[#"]{background:#fff!important}
+#welcome-card#welcome-card#welcome-card #student-zoom-box :is(h3,h4,p,span,div){color:#17171a!important}
+#welcome-card#welcome-card#welcome-card [class*="bg-gradient"],#welcome-card#welcome-card#welcome-card [class*="bg-gradient"] *{background-image:none;color:#fff!important}
+#welcome-card#welcome-card [class*="bg-gradient"]{background-color:#e5142b!important}
+#app-sidebar .sidebar-link>i.fa-solid{background:#0d0d0f!important}
+#app-sidebar .sidebar-link.active{background:#fdecee;color:#b80f22}
+#app-sidebar .sidebar-link.active>i.fa-solid{background:#e5142b!important}
+.cs-banner{position:relative;background:#0d0d0f!important;border-bottom:6px solid #e5142b}
+.cs-banner svg{position:absolute;right:0;top:0;width:65%;height:100%;fill:none;stroke:#ffc400;stroke-width:2.5;opacity:.75}
+.cs-banner strong,.cs-banner span,.cs-banner em{position:relative}
+.cs-body button{background:#0d0d0f}.cs-body button:hover{background:#e5142b}
+.cs-tabs button.on{color:#b80f22}
+[data-brand][data-brand]{background:#0d0d0f!important;border-color:#e5142b!important}
+</style>
 </head>
 <body class="bg-[#0b0914] text-slate-100 font-sans h-full flex flex-col justify-between selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
 
@@ -1525,8 +1589,11 @@
         <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
             <div id="student-sidebar-links" class="space-y-1">
                 <div class="sidebar-link active" id="sidebar-link-dashboard" onclick="sidebarGoDashboard()"><i class="fa-solid fa-house w-4 text-center"></i> <span id="txt-sidebar-dashboard">Dashboard</span></div>
-                <div class="sidebar-link" id="sidebar-link-progress" onclick="sidebarAction('progress')"><i class="fa-solid fa-chart-line w-4 text-center text-fuchsia-400"></i> <span id="txt-sidebar-progress">My Progress</span></div>
-                <div class="sidebar-link" id="sidebar-link-schedule" onclick="sidebarAction('schedule')"><i class="fa-solid fa-calendar-days w-4 text-center text-indigo-300"></i> <span id="txt-sidebar-schedule">Speed Revision 2026</span></div>
+                <p class="sidebar-section-label">Student</p>
+<div class="sidebar-link" id="sidebar-link-progress" onclick="sidebarAction('progress')"><i class="fa-solid fa-chart-line w-4 text-center text-fuchsia-400"></i> <span id="txt-sidebar-progress">My Progress</span></div>
+                <p class="sidebar-section-label">Classes</p>
+<div class="sidebar-link" onclick="sidebarGoDashboard(); document.getElementById('study-videos').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-play w-4 text-center"></i> <span>Study Videos</span></div>
+<div class="sidebar-link" id="sidebar-link-schedule" onclick="sidebarAction('schedule')"><i class="fa-solid fa-calendar-days w-4 text-center text-indigo-300"></i> <span id="txt-sidebar-schedule">Speed Revision 2026</span></div>
 
 
 
@@ -1582,7 +1649,7 @@
             <div id="nav-hamburger-wrap" class="hidden">
                 <button onclick="toggleSidebar()" class="bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-800 w-9 h-9 rounded-xl transition cursor-pointer flex items-center justify-center shadow-md" title="Toggle Menu"><i class="fa-solid fa-bars"></i></button>
             </div>
-            <div class="glow-border shine-btn bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white font-black px-3.5 py-2 rounded-2xl border border-indigo-400/40 flex items-center gap-2.5 leading-tight text-xs sm:text-sm">
+            <div data-brand class="glow-border shine-btn bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white font-black px-3.5 py-2 rounded-2xl border border-indigo-400/40 flex items-center gap-2.5 leading-tight text-xs sm:text-sm">
                 <div class="w-7 h-7 rounded-xl overflow-hidden shrink-0 shadow-inner bg-black">
                     <img id="app-logo-nav" alt="MathLab" class="w-full h-full object-cover">
                 </div>
@@ -1719,7 +1786,7 @@
 
         <!-- STUDENT DASHBOARD -->
         <div id="student-dashboard" class="hidden w-full max-w-6xl space-y-6">
-            <div class="dash-fade-in dash-fade-1 bg-gradient-to-r from-[#181329] via-[#161224] to-[#211736] border border-slate-800/80 rounded-3xl p-6 sm:p-8 text-white shadow-2xl flex flex-col md:flex-row justify-between items-center gap-6 relative overflow-hidden">
+            <div id="welcome-card" class="dash-fade-in dash-fade-1 bg-gradient-to-r from-[#181329] via-[#161224] to-[#211736] border border-slate-800/80 rounded-3xl p-6 sm:p-8 text-white shadow-2xl flex flex-col md:flex-row justify-between items-center gap-6 relative overflow-hidden">
                 <div id="dashboard-banner-layer" class="absolute inset-0 pointer-events-none"></div>
                 <!-- Ambient decorative glows — keep the banner feeling designed/full even
                      when no custom banner image is set, or when the image is subtle. -->
@@ -1731,7 +1798,7 @@
                     <div class="space-y-1 min-w-0">
                         <h2 class="text-xl sm:text-3xl font-black tracking-tight truncate" id="welcome-student-name">ආයුබෝවන්</h2>
                         <p class="text-xs text-indigo-300 font-semibold flex flex-wrap items-center gap-2">
-                            <span id="student-portal-subtitle">O/L Speed Revision Student Portal</span>
+                            <span id="student-portal-subtitle">MathLab Student Portal</span>
                             <span id="dashboard-studentid-badge" class="hidden text-[9px] bg-indigo-600/25 text-indigo-200 border border-indigo-500/40 px-2 py-0.5 rounded-md whitespace-nowrap font-bold tracking-wide"><i class="fa-solid fa-id-card mr-1"></i><span id="dashboard-studentid-text"></span></span>
                             <span class="text-[9px] bg-indigo-900/60 text-indigo-200 border border-indigo-700/50 px-2 py-0.5 rounded-md whitespace-nowrap"><i class="fa-solid fa-hand-pointer mr-1"></i>View Profile</span>
                         </p>
@@ -1770,32 +1837,15 @@
 
 
 
-            <!-- QUICK ACCESS: SPEED REVISION -->
-            <div class="dash-fade-in dash-fade-4 grid grid-cols-1 gap-6">
+            <section id="class-store" class="space-y-4">
+  <div class="cs-head"><h2>2027 පන්ති <small>Classes</small></h2>
+    <div class="cs-tabs" data-f="medium"><button data-v="all" class="on">All</button><button data-v="si">සිංහල</button><button data-v="en">English</button></div></div>
+  <div class="cs-bar"><input id="cs-search" type="search" placeholder="Search classes…" aria-label="Search classes">
+    <div class="cs-tabs" data-f="grade"><button data-v="all" class="on">All grades</button><button data-v="8">8</button><button data-v="10">10</button><button data-v="11">11</button></div></div>
+  <div id="cs-grid"></div>
+</section>
+<section id="study-videos"><h2>Study videos</h2><div id="sv-tabs"></div><div id="sv-row"></div></section>
 
-                <button onclick="toggleScheduleView()" class="lift-card shine-btn glow-border text-left relative overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-700 to-fuchsia-800 border border-indigo-400/60 p-5 rounded-3xl shadow-2xl shadow-purple-900/50 ring-1 ring-white/10 flex items-center justify-between gap-4 cursor-pointer transition hover:scale-[1.02]">
-                    <span class="absolute -top-8 -right-8 w-28 h-28 bg-white/10 rounded-full blur-2xl"></span>
-                    <span class="absolute -bottom-10 -left-10 w-32 h-32 bg-fuchsia-400/10 rounded-full blur-2xl"></span>
-                    <span class="absolute top-2 right-3 text-[8px] font-black tracking-widest bg-white/15 text-yellow-200 px-2 py-0.5 rounded-full uppercase">Featured</span>
-                    <div class="min-w-0 relative z-10">
-                        <p class="text-[10px] font-bold text-indigo-100 uppercase tracking-wider mb-1" id="txt-schedule-card-label">Speed Revision 2026</p>
-                        <p class="text-sm sm:text-base font-black text-white drop-shadow" id="txt-schedule-card-sub">16 Week Mega Schedule</p>
-                    </div>
-                    <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center shrink-0 relative z-10 shadow-inner overflow-hidden">
-                        <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
-                            <rect x="6" y="10" width="36" height="30" rx="4" fill="#fde68a" fill-opacity="0.25" stroke="#fde047" stroke-width="2"/>
-                            <path d="M6 18h36" stroke="#fde047" stroke-width="2"/>
-                            <path d="M14 6v8M34 6v8" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
-                            <rect x="12" y="23" width="6" height="6" rx="1" fill="#fde047"/>
-                            <rect x="21" y="23" width="6" height="6" rx="1" fill="#ffffff" fill-opacity="0.6"/>
-                            <rect x="30" y="23" width="6" height="6" rx="1" fill="#ffffff" fill-opacity="0.6"/>
-                            <rect x="12" y="31" width="6" height="6" rx="1" fill="#ffffff" fill-opacity="0.6"/>
-                            <rect x="21" y="31" width="6" height="6" rx="1" fill="#fde047"/>
-                        </svg>
-                    </div>
-                </button>
-
-            </div>
 
             <!-- SHORT VIDEOS ("Reels") — small always-on mini player that auto-plays right
                  on the dashboard (muted, loops through the list). Tap it to open the
@@ -2156,7 +2206,8 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Title / Caption</label>
-                                <input type="text" id="admin-video-title" placeholder="e.g. Solving quadratic equations in 30s" class="w-full bg-[#161224] border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white mt-1 focus:border-indigo-500 focus:outline-none transition">
+                                <input type="text" id="admin-video-series" placeholder="Series name (e.g. Study Methods)" class="w-full bg-[#161224] border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white mt-1 focus:border-indigo-500 focus:outline-none transition">
+<input type="text" id="admin-video-title" placeholder="e.g. Solving quadratic equations in 30s" class="w-full bg-[#161224] border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white mt-1 focus:border-indigo-500 focus:outline-none transition">
                             </div>
                             <div>
                                 <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Video Link (or upload below)</label>
@@ -3231,7 +3282,7 @@ Answer: B</pre>
             if (txt) {
                 // Deliberately no "(1/3)" retry counter here — that's internal retry
                 // bookkeeping, not something a student should see on a loading screen.
-                txt.textContent = (currentLang === 'si' ? 'ආරම්භ වෙමින්…' : 'Preparing your session…');
+                txt.textContent = '';
             }
         }
         function hideSyncOverlay() {
@@ -3819,7 +3870,7 @@ Answer: B</pre>
                 lblRegUser: "Username එකක්",
                 lblRegPass: "මුරපදය (Password)",
                 btnRegSubmit: "ලියාපදිංචි වී OTP එවන්න",
-                studentPortalSub: "O/L Speed Revision Student Portal",
+                studentPortalSub: "MathLab Student Portal",
                 secSchedule: "සති 16 ක පුනරීක්ෂණ සැලැස්ම (Revision Weeks)",
                 zoomTitle: "Live Zoom පන්තිය",
                 zoomJoin: "සූම් පන්තියට එකතු වන්න",
@@ -3894,7 +3945,7 @@ Answer: B</pre>
                 lblRegUser: "Username",
                 lblRegPass: "Password",
                 btnRegSubmit: "Register & Send OTP",
-                studentPortalSub: "O/L Speed Revision Student Portal",
+                studentPortalSub: "MathLab Student Portal",
                 secSchedule: "16 Weeks Revision Schedule",
                 zoomTitle: "Live Zoom Class",
                 zoomJoin: "Join Zoom Class",
@@ -4390,8 +4441,6 @@ Answer: B</pre>
             document.getElementById('txt-sidebar-dashboard').innerText = t.sidebarDashboard;
             document.getElementById('txt-sidebar-progress').innerText = t.sidebarProgress;
             document.getElementById('txt-sidebar-schedule').innerText = t.sidebarSchedule;
-            document.getElementById('txt-schedule-card-label').innerText = t.scheduleCardLabel;
-            document.getElementById('txt-schedule-card-sub').innerText = t.scheduleCardSub;
             document.getElementById('schedule-section-title').innerText = t.scheduleSectionTitle;
             document.getElementById('schedule-back').innerText = t.scheduleBack;
             document.getElementById('txt-sidebar-pastpapers').innerText = currentLang === 'si' ? 'ප්‍රශ්න පත්‍ර' : 'Papers';
@@ -8132,5 +8181,47 @@ Answer: B</pre>
             });
         }
     </script>
+<script>
+(function(){
+  var f={medium:'all',grade:'all'}, grid=document.getElementById('cs-grid'), q=document.getElementById('cs-search');
+  var list=[]; ['8','10','11'].forEach(function(g){['si','en'].forEach(function(m){list.push({g:g,m:m});});});
+  function name(c){return c.m==='si'?c.g+' ශ්‍රේණිය ගණිතය':'Grade '+c.g+' Mathematics';}
+  var ART={'8':'<path d=\"M10 80L150 15\"/>','10':'<path d=\"M20 10Q80 150 140 10\"/>','11':'<circle cx=\"95\" cy=\"45\" r=\"34\"/><path d=\"M61 45H129M95 45L119 21\"/>'};
+  function draw(){
+    var t=q.value.trim().toLowerCase();
+    var show=list.filter(function(c){return (f.medium==='all'||f.medium===c.m)&&(f.grade==='all'||f.grade===c.g)&&('grade '+c.g+' '+c.g+' ශ්‍රේණිය ගණිතය mathematics '+(c.m==='si'?'sinhala සිංහල':'english')).toLowerCase().indexOf(t)>-1;});
+    grid.innerHTML=show.length?show.map(function(c){var med=c.m==='si'?'සිංහල මාධ්‍යය':'English medium';
+      return '<article class="cs-card"><div class="cs-banner g'+c.g+'"><svg viewBox="0 0 160 90" aria-hidden="true">'+ART[c.g]+'</svg><span>2027</span><strong>Grade '+c.g+'</strong><em>'+med+'</em></div><div class="cs-body"><h3>'+name(c)+'</h3><p>'+med+'</p><button data-join="Grade '+c.g+' ('+(c.m==='si'?'Sinhala':'English')+' medium) 2027">'+(c.m==='si'?'පන්තියට එක්වන්න':'Join this class')+'</button></div></article>';}).join(''):'<p>No classes match. Clear the search or choose All.</p>';
+  }
+  document.getElementById('class-store').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    if(b.dataset.join){sidebarAction('contact'); var i=document.getElementById('my-message-input'); if(i){i.value='I would like to join '+b.dataset.join+' class.'; i.focus();} return;}
+    var w=b.parentNode; f[w.dataset.f]=b.dataset.v; w.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);}); draw();
+  });
+  q.addEventListener('input',draw); draw();
+})();
+</script>
+<script>
+(function(){
+  var current='';
+  window.renderShortVideosStrip=function(){
+    var tabs=document.getElementById('sv-tabs'), row=document.getElementById('sv-row');
+    var of=function(v){return v.series||'All videos';};
+    var names=shortVideos.map(of).filter(function(n,i,a){return a.indexOf(n)===i;});
+    if(names.indexOf(current)<0) current=names[0]||'';
+    tabs.innerHTML=names.map(function(n){return '<button data-s="'+escapeHtml(n)+'" class="'+(n===current?'on':'')+'">'+escapeHtml(n)+' ('+shortVideos.filter(function(v){return of(v)===n;}).length+')</button>';}).join('');
+    row.innerHTML=shortVideos.length?shortVideos.map(function(v,i){
+      if(of(v)!==current) return '';
+      var yt=extractYouTubeId(v.url);
+      return '<button data-i="'+i+'">'+(yt?'<img src="https://img.youtube.com/vi/'+yt+'/hqdefault.jpg" alt="">':'<video src="'+escapeHtml(v.url)+'" muted preload="metadata"></video>')+'<span>'+escapeHtml(v.title||'')+'</span></button>';
+    }).join(''):'<p>වීඩියෝ ළඟදීම එකතු වේ.</p>';
+  };
+  document.getElementById('study-videos').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    if(b.dataset.i!==undefined) openReelsPlayer(+b.dataset.i); else {current=b.dataset.s; renderShortVideosStrip();}
+  });
+  renderShortVideosStrip();
+})();
+</script>
 </body>
 </html>
