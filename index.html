@@ -1503,7 +1503,7 @@ body{background:#f7f8fc!important;color:#1e293b}
 [class*="text-yellow-"],[class*="text-amber-3"]{color:#b45309!important}
 [class*="text-emerald-3"],[class*="text-emerald-4"]{color:#047857!important}
 .text-white{color:#0f172a!important}
-:is([class*="bg-gradient"],[class~="bg-indigo-600"],[class~="bg-rose-600"],[class~="bg-rose-500"],[class~="bg-emerald-600"]):not([class*="bg-[#"]),:is([class*="bg-gradient"],[class~="bg-indigo-600"],[class~="bg-rose-600"],[class~="bg-emerald-600"]):not([class*="bg-[#"]) :is(.text-white,[class*="text-indigo-"],[class*="text-slate-"],[class*="text-yellow-"]){color:#fff!important}
+:is([class*="bg-gradient"],[class~="bg-indigo-600"],[class~="bg-rose-600"],[class~="bg-rose-500"],[class~="bg-emerald-600"]):not([class*="bg-[#"]):not(body):not(#page-shell),:is([class*="bg-gradient"],[class~="bg-indigo-600"],[class~="bg-rose-600"],[class~="bg-emerald-600"]):not([class*="bg-[#"]):not(body):not(#page-shell) :is(.text-white,[class*="text-indigo-"],[class*="text-slate-"],[class*="text-yellow-"]){color:#fff!important}
 input,select,textarea{color:#0f172a!important}
 #app-sidebar .sidebar-link{color:#334155}
 #app-sidebar .sidebar-link.active{background:#eef0ff;color:#3730a3}
@@ -1555,6 +1555,17 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
 .cs-body button{background:#0d0d0f}.cs-body button:hover{background:#e5142b}
 .cs-tabs button.on{color:#b80f22}
 [data-brand][data-brand]{background:#0d0d0f!important;border-color:#e5142b!important}
+/* admin */
+#admin-panel>div:first-child{border-radius:1.25rem!important}
+#admin-panel>div:first-child>div:first-child{background:#0d0d0f linear-gradient(90deg,#e5142b 10px,transparent 10px);border:0!important;border-radius:1rem;padding:1.5rem 1.5rem 1.5rem 2rem}
+#admin-panel#admin-panel>div:first-child>div:first-child :is(h2,p,i,span){color:#fff!important}
+#admin-panel#admin-panel>div:first-child>div:first-child h2::after{content:"+";color:#ffc400}
+#admin-panel#admin-panel [id^="stat-"]{font-size:2rem;color:#0d0d0f!important}
+#admin-panel div:has(>[id^="stat-"]){background:#fff!important;border:1px solid #e6e8f0!important;border-top:4px solid #e5142b!important}
+#admin-panel#admin-panel button[class*="bg-indigo-"],#admin-panel#admin-panel button[class*="from-indigo-"]{background:#0d0d0f!important;color:#fff!important}
+#admin-panel#admin-panel button[class*="bg-indigo-"] *,#admin-panel#admin-panel button[class*="from-indigo-"] *{color:#fff!important}
+#admin-panel h3{color:#0d0d0f!important}
+#admin-panel#admin-panel#admin-panel div:has(>[id^="stat-"]) :is(p,i,span):not([id]){color:#475569!important}
 </style>
 </head>
 <body class="bg-[#0b0914] text-slate-100 font-sans h-full flex flex-col justify-between selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
@@ -3270,12 +3281,17 @@ Answer: B</pre>
                 el.id = 'cloud-sync-overlay';
                 el.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0b0914;color:#cbd5e1;font-family:inherit;';
                 el.innerHTML = `
-                    <div style="width:84px;height:84px;border-radius:22px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.5);">
-                        <img src="${MATHLAB_LOGO_DATA_URI}" alt="MathLab" style="width:100%;height:100%;object-fit:cover;">
-                    </div>
-                    <div style="width:26px;height:26px;border:3px solid #6366f1;border-top-color:transparent;border-radius:50%;animation:cloudSyncSpin 0.8s linear infinite;"></div>
-                    <div id="cloud-sync-overlay-text" style="font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#818cf8;"></div>
-                    <style>@keyframes cloudSyncSpin{to{transform:rotate(360deg)}}</style>`;
+<img class="ld-logo" src="${MATHLAB_LOGO_DATA_URI}" alt="MathLab">
+<svg class="ld-wave" viewBox="0 0 240 60" aria-hidden="true"><path class="ld-axis" d="M0 30H240"/><path class="ld-line" pathLength="100" d="M0 30Q30 -15 60 30T120 30T180 30T240 30"/></svg>
+<div id="cloud-sync-overlay-text"></div>
+<style>
+#cloud-sync-overlay{background-color:#0d0d0f!important;background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:32px 32px}
+.ld-logo{width:148px;height:148px;border-radius:34px;box-shadow:0 0 0 1px #ffffff22,0 24px 70px #e5142b55}
+.ld-wave{width:240px;height:60px;fill:none;margin-top:14px}.ld-axis{stroke:#ffffff26}
+.ld-line{stroke:#ffc400;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:45 55;animation:ldRun 1.4s linear infinite}
+@keyframes ldRun{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ld-line{animation:none;stroke-dasharray:none}}
+</style>`;
                 document.body.appendChild(el);
             }
             const txt = document.getElementById('cloud-sync-overlay-text');
