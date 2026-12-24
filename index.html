@@ -1566,6 +1566,9 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
 #admin-panel#admin-panel button[class*="bg-indigo-"] *,#admin-panel#admin-panel button[class*="from-indigo-"] *{color:#fff!important}
 #admin-panel h3{color:#0d0d0f!important}
 #admin-panel#admin-panel#admin-panel div:has(>[id^="stat-"]) :is(p,i,span):not([id]){color:#475569!important}
+.ca-box{display:flex;flex-direction:column;gap:.6rem;padding:1rem 0;border-bottom:1px solid #e6e8f0}.ca-box :is(select,input){background:#fff;border:1px solid #d5d9e4;border-radius:.6rem;padding:.6rem}
+.ca-box>button,#cv button{background:#0d0d0f;color:#fff;border-radius:.6rem;padding:.55rem 1rem;font-weight:700;cursor:pointer}.ca-box li{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;font-size:.85rem}.ca-box li button{color:#e5142b;font-weight:700;cursor:pointer}
+#cv{position:fixed;inset:0;z-index:80;background:#f4f4f6;overflow:auto;padding:1rem}#cv>div{max-width:56rem;margin:auto;display:flex;flex-direction:column;gap:1rem}#cv h2{font-size:1.4rem;font-weight:800}#cv h3{font-weight:800}#cv iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}#cv section{background:#fff;border-radius:1rem;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
 </style>
 </head>
 <body class="bg-[#0b0914] text-slate-100 font-sans h-full flex flex-col justify-between selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
@@ -1628,7 +1631,8 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
                 <div class="sidebar-link admin-nav-link" data-section="lessons" onclick="showAdminSection('lessons')"><i class="fa-solid fa-book-medical w-4 text-center text-indigo-300"></i> <span>Add Lesson</span></div>
                 <div class="sidebar-link admin-nav-link" data-section="weeks" onclick="showAdminSection('weeks')"><i class="fa-solid fa-layer-group w-4 text-center text-indigo-300"></i> <span>Weeks & Lessons</span></div>
                 <div class="sidebar-link admin-nav-link" data-section="quizbuilder" onclick="showAdminSection('quizbuilder')"><i class="fa-solid fa-circle-question w-4 text-center text-indigo-300"></i> <span>Quiz Builder</span></div>
-                <div class="sidebar-link admin-nav-link" data-section="students" onclick="showAdminSection('students')"><i class="fa-solid fa-users w-4 text-center text-emerald-400"></i> <span>Students</span></div>
+                <div class="sidebar-link admin-nav-link" data-section="classes" onclick="showAdminSection('classes'); drawClassAdmin()"><i class="fa-solid fa-chalkboard w-4 text-center"></i> <span>Class Videos &amp; Access</span></div>
+<div class="sidebar-link admin-nav-link" data-section="students" onclick="showAdminSection('students')"><i class="fa-solid fa-users w-4 text-center text-emerald-400"></i> <span>Students</span></div>
                 <div class="sidebar-link admin-nav-link" data-section="messages" onclick="showAdminSection('messages')"><i class="fa-solid fa-comments w-4 text-center text-emerald-400"></i> <span>Messages</span></div>
                 <div class="sidebar-link admin-nav-link" data-section="announce" onclick="showAdminSection('announce')"><i class="fa-solid fa-bullhorn w-4 text-center text-purple-400"></i> <span>Announcements</span></div>
                 <div class="sidebar-link admin-nav-link" data-section="graph" onclick="showAdminSection('graph')"><i class="fa-solid fa-chart-line w-4 text-center text-purple-400"></i> <span>Progress Graph</span></div>
@@ -2033,7 +2037,11 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
                     <span id="admin-role-badge" class="bg-indigo-600/20 text-indigo-400 text-xs font-extrabold px-3 py-1.5 rounded-xl border border-indigo-500/30 whitespace-nowrap">Admin</span>
                 </div>
 
-                <!-- DASHBOARD (default landing view — just the at-a-glance stats, everything else lives behind its own sidebar link now) -->
+                <div class="admin-section hidden" data-section="classes">
+<div class="ca-box"><h3>Add a class video</h3><select id="ca-cls" class="ca-cls" aria-label="Class"></select><input id="ca-month" type="month" aria-label="Month"><input id="ca-title" placeholder="Video title"><input id="ca-url" placeholder="YouTube or Google Drive link"><button id="ca-add">Add video</button><ul id="ca-videos"></ul></div>
+<div class="ca-box"><h3>Give a student access</h3><select id="ca-student" aria-label="Student"></select><select id="ca-acls" class="ca-cls" aria-label="Class"></select><input id="ca-amonth" type="month" aria-label="Month"><button id="ca-grant">Give access</button><ul id="ca-access"></ul></div>
+</div>
+<!-- DASHBOARD (default landing view — just the at-a-glance stats, everything else lives behind its own sidebar link now) -->
                 <div class="admin-section" data-section="dashboard">
                     <!-- DEFAULT-PASSWORD SECURITY WARNING (shown only while this admin still has the seeded default password) -->
                     <div id="default-password-warning" class="hidden bg-amber-500/10 border border-amber-500/40 text-amber-200 text-[11px] leading-relaxed rounded-2xl p-4 flex items-start sm:items-center gap-3 flex-col sm:flex-row justify-between mb-6">
@@ -2978,6 +2986,7 @@ Answer: B</pre>
                 ? getUnreadAdminMessageCount(currentUser.username) : 0;
             if (data.studentMessages) { studentMessages = data.studentMessages; localStorage.setItem('moramaths_messages', JSON.stringify(studentMessages)); }
             if (data.songPlaylists) { songPlaylists = data.songPlaylists; localStorage.setItem('moramaths_songplaylists', JSON.stringify(songPlaylists)); }
+            if (data.classVideos) localStorage.setItem('mathlab_class_videos', JSON.stringify(data.classVideos));
             if (data.shortVideos) { shortVideos = data.shortVideos; saveShortVideos(); }
             if (typeof data.nextStudentIdSeq === 'number' && data.nextStudentIdSeq > nextStudentIdSeq) {
                 nextStudentIdSeq = data.nextStudentIdSeq;
@@ -3071,7 +3080,7 @@ Answer: B</pre>
             }
             const payload = stripUndefinedDeep({
                 users: usersToPush, weeksDataSi, weeksDataEn, zoomData, notifications, siteAssets, progressGraphConfig, goalsData,
-                pastPapersData, contactData, studentMessages, songPlaylists, nextStudentIdSeq, shortVideos,
+                pastPapersData, contactData, studentMessages, songPlaylists, nextStudentIdSeq, shortVideos, classVideos: JSON.parse(localStorage.getItem('mathlab_class_videos') || '[]'),
                 updatedAt: Date.now()
             });
             try {
@@ -8207,10 +8216,11 @@ Answer: B</pre>
     var t=q.value.trim().toLowerCase();
     var show=list.filter(function(c){return (f.medium==='all'||f.medium===c.m)&&(f.grade==='all'||f.grade===c.g)&&('grade '+c.g+' '+c.g+' ශ්‍රේණිය ගණිතය mathematics '+(c.m==='si'?'sinhala සිංහල':'english')).toLowerCase().indexOf(t)>-1;});
     grid.innerHTML=show.length?show.map(function(c){var med=c.m==='si'?'සිංහල මාධ්‍යය':'English medium';
-      return '<article class="cs-card"><div class="cs-banner g'+c.g+'"><svg viewBox="0 0 160 90" aria-hidden="true">'+ART[c.g]+'</svg><span>2027</span><strong>Grade '+c.g+'</strong><em>'+med+'</em></div><div class="cs-body"><h3>'+name(c)+'</h3><p>'+med+'</p><button data-join="Grade '+c.g+' ('+(c.m==='si'?'Sinhala':'English')+' medium) 2027">'+(c.m==='si'?'පන්තියට එක්වන්න':'Join this class')+'</button></div></article>';}).join(''):'<p>No classes match. Clear the search or choose All.</p>';
+      return '<article class="cs-card"><div class="cs-banner g'+c.g+'"><svg viewBox="0 0 160 90" aria-hidden="true">'+ART[c.g]+'</svg><span>2027</span><strong>Grade '+c.g+'</strong><em>'+med+'</em></div><div class="cs-body"><h3>'+name(c)+'</h3><p>'+med+'</p><button data-open="'+c.g+'-'+c.m+'">'+(c.m==='si'?'පන්තියට යන්න':'Open class')+'</button></div></article>';}).join(''):'<p>No classes match. Clear the search or choose All.</p>';
   }
   document.getElementById('class-store').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b)return;
+    if(b.dataset.open){openClass(b.dataset.open); return;}
     if(b.dataset.join){sidebarAction('contact'); var i=document.getElementById('my-message-input'); if(i){i.value='I would like to join '+b.dataset.join+' class.'; i.focus();} return;}
     var w=b.parentNode; f[w.dataset.f]=b.dataset.v; w.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);}); draw();
   });
@@ -8237,6 +8247,48 @@ Answer: B</pre>
     if(b.dataset.i!==undefined) openReelsPlayer(+b.dataset.i); else {current=b.dataset.s; renderShortVideosStrip();}
   });
   renderShortVideosStrip();
+})();
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);}, open='';
+  var CLS={}; ['8','10','11'].forEach(function(g){CLS[g+'-si']='Grade '+g+' (Sinhala)';CLS[g+'-en']='Grade '+g+' (English)';});
+  function videos(){return JSON.parse(localStorage.getItem('mathlab_class_videos')||'[]');}
+  function save(){cloudPush(); if(!hasSyncedFromCloud) showToast('Saved on this device only. Check the connection and try again.','error');}
+  function me(){return users.find(function(u){return u.username===currentUser.username;})||currentUser;}
+  function player(url){var y=extractYouTubeId(url), d=url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+    var src=y?'https://www.youtube-nocookie.com/embed/'+y:d?'https://drive.google.com/file/d/'+d[1]+'/preview':'';
+    return src?'<iframe src="'+src+'" allow="fullscreen; encrypted-media" allowfullscreen></iframe>':'<a href="'+escapeHtml(encodeURI(url))+'" target="_blank" rel="noopener">Open video</a>';}
+  window.openClass=function(id){
+    open=id; var box=$('cv'); if(!box){box=document.createElement('div');box.id='cv';document.body.appendChild(box);}
+    var admin=isAdminUser(currentUser), mine=((me().classAccess||{})[id])||[], list=videos().filter(function(v){return v.cls===id;});
+    var months=list.map(function(v){return v.month;}).filter(function(m,i,a){return a.indexOf(m)===i;}).sort().reverse();
+    box.innerHTML='<div><button data-x>Back</button><h2>'+CLS[id]+' · 2027</h2>'+(months.length?months.map(function(m){
+      var ok=admin||mine.indexOf(m)>-1, label=new Date(m+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+      return '<section><h3>'+label+'</h3>'+(ok?list.filter(function(v){return v.month===m;}).map(function(v){return '<p>'+escapeHtml(v.title)+'</p>'+player(v.url);}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</section>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
+    box.onclick=function(e){var b=e.target.closest('button'); if(!b)return; box.remove();
+      if(b.dataset.ask){sidebarAction('contact'); var i=$('my-message-input'); if(i) i.value='Please give me access: '+CLS[id]+', '+b.dataset.ask;}};
+  };
+  window.drawClassAdmin=function(){
+    if(!currentUser||!isAdminUser(currentUser))return;
+    document.querySelectorAll('.ca-cls').forEach(function(el){if(!el.options.length) el.innerHTML=Object.keys(CLS).map(function(k){return '<option value="'+k+'">'+CLS[k]+'</option>';}).join('');});
+    var st=$('ca-student'), keep=st.value;
+    st.innerHTML=users.filter(function(u){return !isAdminUser(u);}).map(function(u){return '<option value="'+escapeHtml(u.username)+'">'+escapeHtml(u.fullname+' ('+u.username+')')+'</option>';}).join(''); if(keep) st.value=keep;
+    $('ca-videos').innerHTML=videos().map(function(v){return '<li>'+CLS[v.cls]+', '+v.month+': '+escapeHtml(v.title)+'<button data-del="'+v.id+'">Delete</button></li>';}).join('');
+    var u=users.find(function(x){return x.username===st.value;}), a=(u&&u.classAccess)||{};
+    $('ca-access').innerHTML=Object.keys(a).map(function(k){return a[k].map(function(m){return '<li>'+CLS[k]+', '+m+'<button data-rm="'+k+'|'+m+'">Remove</button></li>';}).join('');}).join('')||'<li>No class access yet.</li>';
+  };
+  function setAccess(k,m,on){var u=users.find(function(x){return x.username===$('ca-student').value;}); if(!u||!m){showToast('Choose a student and a month','error');return;}
+    u.classAccess=u.classAccess||{}; var l=(u.classAccess[k]||[]).filter(function(x){return x!==m;}); if(on)l.push(m); u.classAccess[k]=l;
+    localStorage.setItem('moramaths_users',JSON.stringify(users)); save(); drawClassAdmin();}
+  function setVideos(v){localStorage.setItem('mathlab_class_videos',JSON.stringify(v)); save(); drawClassAdmin();}
+  $('ca-add').onclick=function(){var t=$('ca-title').value.trim(), url=$('ca-url').value.trim(), m=$('ca-month').value;
+    if(!t||!m||!/^https?:\/\//.test(url)){showToast('Add a month, title and link','error');return;}
+    setVideos(videos().concat({id:uid(),cls:$('ca-cls').value,month:m,title:t,url:url})); $('ca-title').value='';$('ca-url').value='';};
+  $('ca-grant').onclick=function(){setAccess($('ca-acls').value,$('ca-amonth').value,true);};
+  $('ca-student').onchange=drawClassAdmin;
+  $('ca-videos').onclick=function(e){var id=e.target.dataset.del; if(id) setVideos(videos().filter(function(v){return v.id!==id;}));};
+  $('ca-access').onclick=function(e){var r=e.target.dataset.rm; if(r){var x=r.split('|'); setAccess(x[0],x[1],false);}};
 })();
 </script>
 </body>
