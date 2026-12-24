@@ -1637,11 +1637,11 @@
                 <div id="auth-hero-visual" class="w-full max-w-xs mx-auto lg:mx-0"></div>
                 <div class="space-y-3 mt-2">
                     <h2 id="hero-headline" class="text-2xl xl:text-3xl font-black text-white leading-tight">O/L ගණිතය සති 16කින්<br>සම්පූර්ණයෙන් ආවරණය කරමු</h2>
-                    <p id="hero-subheadline" class="text-sm text-slate-400 leading-relaxed">Live Zoom classes, weekly quizzes, leaderboard, සහ සම්පූර්ණ 16 සති පුනරීක්ෂණ සැලැස්මක් — MathLab සමගින්.</p>
+                    <p id="hero-subheadline" class="text-sm text-slate-400 leading-relaxed">Live Zoom classes, weekly quizzes, සහ සම්පූර්ණ 16 සති පුනරීක්ෂණ සැලැස්මක් — MathLab සමගින්.</p>
                     <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-2">
                         <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-indigo-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-video mr-1.5"></i>Live Classes</span>
                         <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-emerald-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-layer-group mr-1.5"></i>Weeks 16ක් සම්පූර්ණයි</span>
-                        <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-yellow-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-trophy mr-1.5"></i>Leaderboard &amp; Quizzes</span>
+                        <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-yellow-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-circle-question mr-1.5"></i>Weekly Quizzes</span>
                     </div>
                 </div>
             </div>
@@ -1877,30 +1877,7 @@
                 </div>
             </div>
 
-            <!-- GAMIFICATION — XP/Level + Badges (quiz XP, daily-login XP, streak/quiz/accuracy badges) -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-[#161224]/90 backdrop-blur-2xl border border-slate-800/80 p-6 rounded-3xl shadow-xl space-y-4">
-                    <h3 class="text-sm font-extrabold text-indigo-300 flex items-center gap-2"><i class="fa-solid fa-bolt"></i> XP & Level</h3>
-                    <div class="flex items-center gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shrink-0">
-                            <span id="xp-level-number" class="text-2xl font-black text-white">1</span>
-                        </div>
-                        <div class="flex-1 space-y-1.5 min-w-0">
-                            <div class="flex justify-between text-[11px] font-bold text-slate-300">
-                                <span id="xp-level-label">Level 1</span>
-                                <span id="xp-level-text">0 / 100 XP</span>
-                            </div>
-                            <div class="w-full bg-[#0f0c1a] h-2.5 rounded-full overflow-hidden border border-slate-800">
-                                <div id="xp-level-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-500" style="width:0%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="lg:col-span-2 bg-[#161224]/90 backdrop-blur-2xl border border-slate-800/80 p-6 rounded-3xl shadow-xl space-y-4">
-                    <h3 class="text-sm font-extrabold text-indigo-300 flex items-center gap-2"><i class="fa-solid fa-medal"></i> Badges</h3>
-                    <div id="badges-grid" class="grid grid-cols-4 sm:grid-cols-4 gap-3"></div>
-                </div>
-            </div>
+            
         </div>
 
         <!-- SPEED REVISION 2026 — 16 WEEK MEGA REVISION SCHEDULE (dedicated section) -->
@@ -2394,7 +2371,7 @@ Answer: B</pre>
                         <div id="quiz-mode-html" class="hidden space-y-2.5">
                             <div class="bg-[#161224] border border-slate-800 rounded-xl p-3 text-[10px] text-slate-400 leading-relaxed space-y-2">
                                 <p>Paste a <b class="text-slate-200">complete, self-contained interactive quiz</b> as raw HTML (e.g. exported from another quiz tool, with its own buttons/scoring/JS/CSS). It's shown to students exactly as-is, in its own sandboxed frame.</p>
-                                <p><b class="text-slate-200">Score → Leaderboard:</b> if the quiz's final screen shows a plain result like <span class="text-indigo-300">"Score: 7/10"</span> or <span class="text-indigo-300">"7 out of 10"</span> or <span class="text-indigo-300">"ලකුණු 7/10"</span>, the site auto-detects it and saves it to the Leaderboard — no code needed.</p>
+                                <p><b class="text-slate-200">Score → Progress:</b> if the quiz's final screen shows a plain result like <span class="text-indigo-300">"Score: 7/10"</span> or <span class="text-indigo-300">"7 out of 10"</span> or <span class="text-indigo-300">"ලකුණු 7/10"</span>, the site auto-detects it and saves it to the student’s progress — no code needed.</p>
                                 <p>If your quiz shows the result some other way (a canvas drawing, an alert box, etc.) auto-detect won't catch it. For a guaranteed capture, add this one line to your HTML's JS where it finishes calculating the result:</p>
                                 <pre class="bg-[#0a0812] rounded-lg p-2 text-[10px] text-indigo-300 whitespace-pre-wrap">window.parent.postMessage({ type: 'mathlab-quiz-result', correct: yourCorrectCount, total: yourTotalCount }, '*');</pre>
                                 <p>You can also use "Paste / Import" instead if you'd rather build the questions in the site's own quiz format.</p>
@@ -2620,7 +2597,7 @@ Answer: B</pre>
                 <button onclick="closeStudentProgressModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-xs cursor-pointer transition shrink-0"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-2 gap-3">
                 <div class="bg-[#0f0c1a] border border-slate-800 rounded-xl p-3 text-center">
                     <p id="sp-stat-attempted" class="text-lg font-black text-white">0</p>
                     <p class="text-[9px] text-slate-500 uppercase tracking-wider">Quizzes Done</p>
@@ -2629,10 +2606,7 @@ Answer: B</pre>
                     <p id="sp-stat-accuracy" class="text-lg font-black text-emerald-400">0%</p>
                     <p class="text-[9px] text-slate-500 uppercase tracking-wider">Accuracy</p>
                 </div>
-                <div class="bg-[#0f0c1a] border border-slate-800 rounded-xl p-3 text-center">
-                    <p id="sp-stat-level" class="text-lg font-black text-purple-400">1</p>
-                    <p class="text-[9px] text-slate-500 uppercase tracking-wider">Game Level</p>
-                </div>
+                
             </div>
 
             <div class="space-y-2">
@@ -3899,10 +3873,10 @@ Answer: B</pre>
                 quizResultPrefix: "ඔබේ ලකුණ:",
                 quizClose: "වසන්න",
                 heroHeadline: "O/L ගණිතය සති 16කින්<br>සම්පූර්ණයෙන් ආවරණය කරමු",
-                heroSub: "Live Zoom classes, weekly quizzes, leaderboard, සහ සම්පූර්ණ 16 සති පුනරීක්ෂණ සැලැස්මක් — MathLab සමගින්.",
+                heroSub: "Live Zoom classes, weekly quizzes, සහ සම්පූර්ණ 16 සති පුනරීක්ෂණ සැලැස්මක් — MathLab සමගින්.",
                 heroChip1: "Live Classes",
                 heroChip2: "Weeks 16ක් සම්පූර්ණයි",
-                heroChip3: "Leaderboard &amp; Quizzes"
+                heroChip3: "Weekly Quizzes"
             },
             en: {
                 navBadge: "Sithum Munasinghe | University of Moratuwa Undergraduate",
@@ -3974,10 +3948,10 @@ Answer: B</pre>
                 quizResultPrefix: "Your score:",
                 quizClose: "Close",
                 heroHeadline: "O/L Mathematics<br>in Just 16 Weeks",
-                heroSub: "Live Zoom classes, weekly quizzes, a leaderboard, and a complete 16-week revision plan — all in MathLab.",
+                heroSub: "Live Zoom classes, weekly quizzes, and a complete 16-week revision plan — all in MathLab.",
                 heroChip1: "Live Classes",
                 heroChip2: "16 Weeks Complete",
-                heroChip3: "Leaderboard &amp; Quizzes"
+                heroChip3: "Weekly Quizzes"
             }
         };
 
@@ -5209,7 +5183,6 @@ Answer: B</pre>
             }
             updateStudyStreak();
             renderGoals();
-            renderGamification();
             syncDashboardFloatLayer();
             renderShortVideosStrip();
         }
@@ -5288,7 +5261,6 @@ Answer: B</pre>
                 const idx = users.findIndex(u => u.username === currentUser.username);
                 if (idx !== -1) { users[idx].streak = currentUser.streak; localStorage.setItem('moramaths_users', JSON.stringify(users)); }
                 cloudPush();
-                awardXP(5, 'දිනපතා පිවිසීම', 'Daily login');
             }
             const box = document.getElementById('study-streak-text');
             const emoji = document.getElementById('study-streak-emoji');
@@ -5298,7 +5270,6 @@ Answer: B</pre>
                 box.innerText = label;
                 if (emoji) emoji.innerText = days >= 7 ? '🔥🔥' : days >= 3 ? '🔥' : '✨';
             }
-            checkAndAwardBadges();
         }
 
         /* Builds real progress-chart data from a user's actual quiz attempts
@@ -6325,7 +6296,6 @@ Answer: B</pre>
                 // Chart.js sizes itself off the canvas's on-screen dimensions, which are
                 // zero while its container is hidden — re-render now that it's visible.
                 if (currentUser && !isAdminUser(currentUser)) renderChart();
-                renderGamification();
             } else {
                 progressSec.classList.add('hidden');
                 showHomeSection();
@@ -7247,7 +7217,7 @@ Answer: B</pre>
                 body.classList.add('max-h-[80vh]');
                 body.innerHTML = `<iframe id="quiz-html-student-iframe" sandbox="allow-scripts allow-forms allow-same-origin" class="w-full rounded-xl border border-slate-800 bg-white" style="min-height:75vh;" srcdoc="${escapeHtml(lesson.customQuizHtml)}"></iframe>`;
                 const scoredCustom = currentUser && currentUser.quizScores && currentUser.quizScores[lesson.id];
-                footer.innerHTML = `<p id="quiz-html-live-result" class="w-full text-center text-[11px] ${scoredCustom ? 'text-emerald-400 font-bold' : 'text-slate-500'}">${scoredCustom ? `✅ ${t.quizResultPrefix} ${scoredCustom.correct} / ${scoredCustom.total} — ${currentLang === 'si' ? 'Leaderboard එකට එකතු කර ඇත' : 'saved to the leaderboard'}` : (currentLang === 'si' ? 'Quiz එක සම්පූර්ණ කරන්න — ලකුණු ස්වයංක්‍රීයව Leaderboard එකට එකතු වේ.' : 'Finish the quiz — your score will be saved to the leaderboard automatically.')}</p>`;
+                footer.innerHTML = `<p id="quiz-html-live-result" class="w-full text-center text-[11px] ${scoredCustom ? 'text-emerald-400 font-bold' : 'text-slate-500'}">${scoredCustom ? `✅ ${t.quizResultPrefix} ${scoredCustom.correct} / ${scoredCustom.total} — ${currentLang === 'si' ? 'Progress එකට එකතු කර ඇත' : 'saved to your progress'}` : (currentLang === 'si' ? 'Quiz එක සම්පූර්ණ කරන්න — ලකුණු ස්වයංක්‍රීයව Leaderboard එකට එකතු වේ.' : 'Finish the quiz — your score will be saved to your progress automatically.')}</p>`;
                 const customIframeEl = document.getElementById('quiz-html-student-iframe');
                 if (customIframeEl) {
                     customIframeEl.addEventListener('load', function() {
@@ -7394,13 +7364,11 @@ Answer: B</pre>
             const resultEl = document.getElementById('quiz-html-live-result');
             if (resultEl) {
                 resultEl.className = 'w-full text-center text-[11px] text-emerald-400 font-bold';
-                resultEl.innerText = `✅ ${t.quizResultPrefix} ${correct} / ${total} — ${currentLang === 'si' ? 'Leaderboard එකට එකතු කර ඇත' : 'saved to the leaderboard'}`;
+                resultEl.innerText = `✅ ${t.quizResultPrefix} ${correct} / ${total} — ${currentLang === 'si' ? 'Progress එකට එකතු කර ඇත' : 'saved to your progress'}`;
             }
             showToast(`${t.quizResultPrefix} ${correct}/${total}`, correct === total ? 'success' : 'info');
             if (total > 0 && correct === total) fireConfetti(50);
             const xpGain = correct * 10 + ((total > 0 && correct === total) ? 20 : 0);
-            if (xpGain > 0) awardXP(xpGain, 'Quiz සම්පූර්ණ කිරීම', 'Completing the quiz');
-            checkAndAwardBadges();
             if (document.getElementById('studentProgressChart')) renderChart();
         }
 
@@ -7436,8 +7404,6 @@ Answer: B</pre>
             showToast(`${t.quizResultPrefix} ${correct}/${total}`, correct === total ? 'success' : 'info');
             if (total > 0 && correct === total) fireConfetti(50);
             const xpGain = correct * 10 + ((total > 0 && correct === total) ? 20 : 0);
-            if (xpGain > 0) awardXP(xpGain, 'Quiz සම්පූර්ණ කිරීම', 'Completing the quiz');
-            checkAndAwardBadges();
             if (document.getElementById('studentProgressChart')) renderChart();
         }
 
@@ -7850,7 +7816,6 @@ Answer: B</pre>
             const stats = computeUserStats(student);
             document.getElementById('sp-stat-attempted').innerText = stats.attempted;
             document.getElementById('sp-stat-accuracy').innerText = stats.accuracy + '%';
-            document.getElementById('sp-stat-level').innerText = (student.gameProgress && student.gameProgress.unlocked) || 1;
 
             // Scope selector defaults to "All Weeks" here regardless of the global
             // dashboard setting, since an admin reviewing one student usually wants
