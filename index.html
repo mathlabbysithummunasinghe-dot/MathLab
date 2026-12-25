@@ -1379,7 +1379,8 @@ input,select,textarea{color:#0f172a!important}
 .cs-card{background:#fff;border:1px solid #e6e8f0;border-radius:1rem;overflow:hidden}
 .cs-banner{aspect-ratio:16/9;padding:1rem;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
 .cs-banner span{font-weight:700}.cs-banner strong{font-size:2.2rem;font-weight:900;line-height:1}.cs-banner em{font-style:normal;font-size:.8rem}
-.cs-banner.g8{background:linear-gradient(135deg,#047857,#059669)}.cs-banner.g10{background:linear-gradient(135deg,#1d4ed8,#0369a1)}.cs-banner.g11{background:linear-gradient(135deg,#4338ca,#7c3aed)}
+.cs-banner.g8{background:linear-gradient(135deg,#047857,#059669)}.cs-banner.g9{background:linear-gradient(135deg,#6d28d9,#a855f7)!important}
+.cs-banner.g10{background:linear-gradient(135deg,#1d4ed8,#0369a1)}.cs-banner.g11{background:linear-gradient(135deg,#4338ca,#7c3aed)}
 .cs-body{padding:1rem}.cs-body h3{font-weight:800;color:#0f172a}.cs-body p{font-size:.8rem;color:#64748b}
 .cs-body button{margin-top:.75rem;width:100%;padding:.6rem;border-radius:.7rem;background:#4f46e5;color:#fff;font-weight:700;font-size:.85rem;cursor:pointer}
 body>header,body>nav,header,#page-shell>nav{background:#fff!important;border-color:#e6e8f0!important}
@@ -1588,10 +1589,10 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
                 <div id="auth-hero-visual" class="w-full max-w-xs mx-auto lg:mx-0"></div>
                 <div class="space-y-3 mt-2">
                     <h2 id="hero-headline" class="text-2xl xl:text-3xl font-black text-white leading-tight">ගණිතය පියවරෙන් පියවර<br>හොඳින් ඉගෙන ගනිමු</h2>
-                    <p id="hero-subheadline" class="text-sm text-slate-400 leading-relaxed">Grade 8, 10, 11 පාඩම්, live Zoom පන්ති සහ quizzes, එකම තැනකින්.</p>
+                    <p id="hero-subheadline" class="text-sm text-slate-400 leading-relaxed">Grade 8, 9, 10, 11 පාඩම්, live Zoom පන්ති සහ quizzes, එකම තැනකින්.</p>
                     <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-2">
                         <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-indigo-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-video mr-1.5"></i>Live Classes</span>
-                        <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-emerald-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-layer-group mr-1.5"></i>Grade 8, 10, 11</span>
+                        <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-emerald-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-layer-group mr-1.5"></i>Grade 8, 9, 10, 11</span>
                         <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-yellow-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-circle-question mr-1.5"></i>Weekly Quizzes</span>
                     </div>
                 </div>
@@ -1662,7 +1663,8 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
                         </label>
                     </div>
                 </div>
-                <button type="submit" id="btn-reg-submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold py-3 rounded-xl transition shadow-xl cursor-pointer tracking-wide mt-2 shine-btn">Register & Send OTP</button>
+                <div><label class="text-[11px] font-bold text-slate-300 block" for="reg-grade">Grade / ශ්‍රේණිය</label><select id="reg-grade" required class="w-full bg-[#0f0c1a] border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white"><option value="">තෝරන්න / Select</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option></select></div>
+<button type="submit" id="btn-reg-submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold py-3 rounded-xl transition shadow-xl cursor-pointer tracking-wide mt-2 shine-btn">Register & Send OTP</button>
             </form>
                 </div>
             </div>
@@ -1725,7 +1727,7 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
   <div class="cs-head"><h2>2027 පන්ති <small>Classes</small></h2>
     <div class="cs-tabs" data-f="medium"><button data-v="all" class="on">All</button><button data-v="si">සිංහල</button><button data-v="en">English</button></div></div>
   <div class="cs-bar"><input id="cs-search" type="search" placeholder="Search classes…" aria-label="Search classes">
-    <div class="cs-tabs" data-f="grade"><button data-v="all" class="on">All grades</button><button data-v="8">8</button><button data-v="10">10</button><button data-v="11">11</button></div></div>
+    <div class="cs-tabs" data-f="grade"><button data-v="all" class="on">All grades</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="10">10</button><button data-v="11">11</button></div></div>
   <div id="cs-grid"></div>
 </section>
 <section id="study-videos"><h2>Study videos</h2><div id="sv-tabs"></div><div id="sv-row"></div></section>
@@ -1907,13 +1909,13 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
                 </div>
 
                 <div class="admin-section hidden" data-section="classes">
-<div class="ca-box ln"><h3>Add a lesson</h3>
+<div class="ca-box ln"><h3>1. Class එක තෝරන්න</h3>
 <div id="ln-cls" class="ln-chips"></div><input type="hidden" id="ca-cls">
-<input id="ca-month" type="hidden"><div id="mn-grid"></div><div id="mn-head"><b></b><button type="button" id="mn-on"></button></div>
-<label>Lesson title<input id="ca-title"></label>
+<h3>2. මාසය තෝරන්න</h3><input id="ca-month" type="hidden"><div id="mn-grid"></div><div id="mn-head"><b></b><button type="button" id="mn-on"></button></div>
+<h3>3. පාඩම add කරන්න</h3><label>Lesson title<input id="ca-title"></label>
 <label>Video link (YouTube or Drive)<input id="ca-url" type="url"></label><label class="ln-up">or upload a video<input type="file" accept="video/*" data-to="ca-url"></label>
 <label>PDF link<input id="ln-pdf" type="url"></label><label class="ln-up">or upload a PDF<input type="file" accept="application/pdf" data-to="ln-pdf"></label>
-<div class="qb"><b>Add quiz questions</b>
+<div hidden><div class="qb"><b>Add quiz questions</b>
 <input id="qb-q" placeholder="Question" aria-label="Question">
 <div id="qb-o"></div>
 <div class="qb-math">Maths: <button type="button" data-tex="\frac{1}{2}">Fraction</button><button type="button" data-tex="x^{2}">Power</button><button type="button" data-tex="\sqrt{x}">Square root</button></div>
@@ -1921,11 +1923,11 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
 <input id="qb-img" type="url" placeholder="or paste an image link" aria-label="Image link">
 <div id="qb-prev"></div>
 <button type="button" id="qb-add">Add this question</button><p id="qb-n" role="status"></p></div>
-<label>Or paste / edit the questions here: question, then one answer per line. Put * before the correct one. Leave an empty line between questions.<textarea id="ln-quiz" rows="6" placeholder="2 + 3 = ?&#10;4&#10;*5&#10;6"></textarea></label>
-<label>Interactive lesson HTML (optional)<textarea id="ln-html" rows="3"></textarea></label>
+<label>Or paste / edit the questions here: question, then one answer per line. Put * before the correct one. Leave an empty line between questions.<textarea id="ln-quiz" rows="6" placeholder="2 + 3 = ?&#10;4&#10;*5&#10;6"></textarea></label></div>
+<label>Interactive quiz / lesson (HTML file)<input type="file" id="ln-htmlfile" accept=".html,text/html"></label><label>හෝ HTML code එක paste කරන්න<textarea id="ln-html" rows="4"></textarea></label>
 <button id="ca-add">Add lesson</button> <button id="ln-cancel" hidden>Cancel edit</button>
 <ul id="ca-videos"></ul></div>
-<div class="ca-box"><h3>Give a student access</h3><select id="ca-student" aria-label="Student"></select><select id="ca-acls" class="ca-cls" aria-label="Class"></select><input id="ca-amonth" type="month" aria-label="Month"><button id="ca-grant">Give access</button><ul id="ca-access"></ul></div>
+<div class="ca-box" id="ac-box"><h3>Student access</h3><label>Student<select id="ca-student"></select></label><div class="ac-row"><label>Grade<select id="ac-g"><option value="">Grade තෝරන්න</option><option>8</option><option>9</option><option>10</option><option>11</option></select></label><label>Medium<select id="ac-m"><option value="si">සිංහල</option><option value="en">English</option></select></label></div><p>Access දෙන මාසය click කරන්න. ආයෙ click කළොත් අයින් වෙනවා.</p><div id="ac-months"></div><ul id="ca-access"></ul></div>
 </div>
 <!-- DASHBOARD (default landing view — just the at-a-glance stats, everything else lives behind its own sidebar link now) -->
                 <div class="admin-section" data-section="dashboard">
@@ -3832,9 +3834,9 @@ if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
                 quizResultPrefix: "ඔබේ ලකුණ:",
                 quizClose: "වසන්න",
                 heroHeadline: "ගණිතය පියවරෙන් පියවර<br>හොඳින් ඉගෙන ගනිමු",
-                heroSub: "Grade 8, 10, 11 පාඩම්, live Zoom පන්ති සහ quizzes, එකම තැනකින්.",
+                heroSub: "Grade 8, 9, 10, 11 පාඩම්, live Zoom පන්ති සහ quizzes, එකම තැනකින්.",
                 heroChip1: "Live Classes",
-                heroChip2: "Grade 8, 10, 11",
+                heroChip2: "Grade 8, 9, 10, 11",
                 heroChip3: "Weekly Quizzes"
             },
             en: {
@@ -3907,9 +3909,9 @@ if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
                 quizResultPrefix: "Your score:",
                 quizClose: "Close",
                 heroHeadline: "Learn Mathematics<br>step by step",
-                heroSub: "Grade 8, 10 and 11 lessons, live Zoom classes and quizzes in one place.",
+                heroSub: "Grade 8, 9, 10 and 11 lessons, live Zoom classes and quizzes in one place.",
                 heroChip1: "Live Classes",
-                heroChip2: "Grade 8, 10, 11",
+                heroChip2: "Grade 8, 9, 10, 11",
                 heroChip3: "Weekly Quizzes"
             }
         };
@@ -4928,7 +4930,7 @@ localStorage.setItem('mathlab_weeks27_en', JSON.stringify(weeks27En));
                 return;
             }
 
-            tempRegData = { fullname, email, username, password, medium, quizScores: {}, paidUntil: null, xp: 0, badges: [] };
+            tempRegData = { fullname, email, username, password, medium, grade: document.getElementById('reg-grade').value, quizScores: {}, paidUntil: null, xp: 0, badges: [] };
 
             formBusy = true;
             const btn = document.getElementById('btn-reg-submit');
@@ -7720,9 +7722,9 @@ weeksData = pickWeeks();
 <script>
 (function(){
   var f={medium:'all',grade:'all'}, grid=document.getElementById('cs-grid'), q=document.getElementById('cs-search');
-  var list=[]; ['8','10','11'].forEach(function(g){['si','en'].forEach(function(m){list.push({g:g,m:m});});});
+  var list=[]; ['8','9','10','11'].forEach(function(g){['si','en'].forEach(function(m){list.push({g:g,m:m});});});
   function name(c){return c.m==='si'?c.g+' ශ්‍රේණිය ගණිතය':'Grade '+c.g+' Mathematics';}
-  var ART={'8':'<path d=\"M10 80L150 15\"/>','10':'<path d=\"M20 10Q80 150 140 10\"/>','11':'<circle cx=\"95\" cy=\"45\" r=\"34\"/><path d=\"M61 45H129M95 45L119 21\"/>'};
+  var ART={'9':'<path d=\"M30 80L80 12L130 80Z\"/>','8':'<path d=\"M10 80L150 15\"/>','10':'<path d=\"M20 10Q80 150 140 10\"/>','11':'<circle cx=\"95\" cy=\"45\" r=\"34\"/><path d=\"M61 45H129M95 45L119 21\"/>'};
   function draw(){
     var t=q.value.trim().toLowerCase();
     var show=list.filter(function(c){return (f.medium==='all'||f.medium===c.m)&&(f.grade==='all'||f.grade===c.g)&&('grade '+c.g+' '+c.g+' ශ්‍රේණිය ගණිතය mathematics '+(c.m==='si'?'sinhala සිංහල':'english')).toLowerCase().indexOf(t)>-1;});
@@ -7763,7 +7765,7 @@ weeksData = pickWeeks();
 <script>
 (function(){
   var $=function(i){return document.getElementById(i);}, open='';
-  var CLS={}; ['8','10','11'].forEach(function(g){CLS[g+'-si']='Grade '+g+' (Sinhala)';CLS[g+'-en']='Grade '+g+' (English)';});
+  var CLS={}; ['8','9','10','11'].forEach(function(g){CLS[g+'-si']='Grade '+g+' (Sinhala)';CLS[g+'-en']='Grade '+g+' (English)';});
   function videos(){return JSON.parse(localStorage.getItem('mathlab_class_videos')||'[]');}
   function save(){cloudPush(); if(!hasSyncedFromCloud) showToast('Saved on this device only. Check the connection and try again.','error');}
   function me(){return users.find(function(u){return u.username===currentUser.username;})||currentUser;}
@@ -7825,8 +7827,16 @@ weeksData = pickWeeks();
   document.querySelectorAll('.ln-up input').forEach(function(f){f.onchange=function(){if(!f.files[0])return; var b=$('ca-add'); b.disabled=true; showToast('Uploading...','success');
     uploadFileToR2(f.files[0],'class-lessons').then(function(r){$(f.dataset.to).value=r.url||r; showToast('Uploaded','success');}).catch(function(e){showToast(e.message,'error');}).finally(function(){b.disabled=false; f.value='';});};});
   pick('8-si');
-  $('ca-grant').onclick=function(){setAccess($('ca-acls').value,$('ca-amonth').value,true);};
-  $('ca-student').onchange=drawClassAdmin;
+  function acMonths(){var u=users.find(function(x){return x.username===$('ca-student').value;}), g=$('ac-g').value, k=g+'-'+$('ac-m').value, have=(u&&u.classAccess&&u.classAccess[k])||[];
+    $('ac-months').innerHTML=!u?'<p>Students ලා නැත.</p>':!g?'<p>මුලින්ම student ගේ grade එක තෝරන්න.</p>':'January February March April May June July August September October November December'.split(' ').map(function(n,i){var m='2027-'+String(i+1).padStart(2,'0'), on=have.indexOf(m)>-1; return '<button type="button" data-m="'+m+'" aria-pressed="'+on+'">'+n+(on?' ✓':'')+'</button>';}).join('');}
+  function acLoad(){var u=users.find(function(x){return x.username===$('ca-student').value;}); $('ac-g').value=(u&&u.grade)||''; $('ac-m').value=(u&&u.medium)||'si'; drawClassAdmin();}
+  var baseDraw=window.drawClassAdmin, seen='';
+  window.drawClassAdmin=function(){baseDraw(); if(!currentUser||!isAdminUser(currentUser))return;
+    if(seen!==$('ca-student').value){seen=$('ca-student').value; var u=users.find(function(x){return x.username===seen;}); $('ac-g').value=(u&&u.grade)||''; $('ac-m').value=(u&&u.medium)||'si';} acMonths();};
+  $('ca-student').onchange=acLoad;
+  $('ac-g').onchange=$('ac-m').onchange=function(){var u=users.find(function(x){return x.username===$('ca-student').value;}); if(u){u.grade=$('ac-g').value; u.medium=$('ac-m').value; localStorage.setItem('moramaths_users',JSON.stringify(users)); save();} acMonths();};
+  $('ac-months').onclick=function(e){var b=e.target.closest('button'); if(b) setAccess($('ac-g').value+'-'+$('ac-m').value,b.dataset.m,b.getAttribute('aria-pressed')!=='true');};
+  $('ln-htmlfile').onchange=function(){var f=this.files[0]; if(!f)return; if(f.size>300000){showToast('HTML file is too large (max 300KB)','error');this.value='';return;} f.text().then(function(t){$('ln-html').value=t; showToast('Quiz file loaded. Press Add lesson.','success');}); this.value='';};
   $('ca-videos').onclick=function(e){var d=e.target.dataset;
     if(d.del&&confirm('Delete this lesson?')) setVideos(videos().filter(function(v){return v.id!==d.del;}));
     if(d.edit){var v=videos().find(function(x){return x.id===d.edit;}); editing=v.id; $('ca-month').value=v.month; $('ca-title').value=v.title; $('ca-url').value=v.url||''; $('ln-pdf').value=v.pdf||''; $('ln-html').value=v.html||'';
@@ -8036,21 +8046,21 @@ function draw(){
 // Content Studio: one place for every "add" tool, as tabs over the existing screens
 var studio=document.createElement('a'); studio.innerHTML='<i class="fa-solid fa-circle-plus"></i> <span>Content Studio</span>';
 studio.onclick=function(){showAdminSection(tab);};
-var tabs=[['rev27','2027 lessons','2027 Revision: මාසයක් තෝරලා lessons add කරන්න'],['classes','Grade lesson','Grade 8, 10, 11 පාඩමක්, video, PDF, quiz සහ marks'],
- ['lessons','2026 lesson','2026 revision සතියකට අලුත් පාඩමක් හෝ PDF එකක්'],
- ['weeks','2026 weeks','සති සහ පාඩම් edit, lock, delete කිරීම'],
- ['quizbuilder','2026 quiz','2026 පාඩමකට quiz හෝ HTML quiz'],
- ['shortvideos','Short video','Short video එකක් upload හෝ link කිරීම']], tab='classes';
+var tabs=[['classes','Lessons','Class එකයි මාසයයි තෝරලා lesson add කරන්න'],
+ ['access','Student access','Student ගේ grade එකට අදාළ මාස වලට access දෙන්න'],
+ ['rev27','2027 revision','2027 Revision: මාසයක් තෝරලා lessons add කරන්න'],
+ ['shortvideos','Short videos','Short video එකක් upload හෝ link කිරීම'],
+ ['weeks','2026 (පරණ)','2026 සති සහ පාඩම් edit, lock, delete කිරීම']], tab='classes';
 var bar=document.createElement('div'); bar.id='cs-studio'; bar.hidden=true;
 bar.innerHTML='<div>'+tabs.map(function(t){return '<button type="button" data-t="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div><p></p>';
 dash.parentNode.insertBefore(bar,dash);
 bar.onclick=function(e){var k=e.target.dataset.t; if(k) showAdminSection(k);};
 var show=window.showAdminSection;
 window.showAdminSection=function(key){
-  show(key); back.hidden=key==='dashboard';
+  show(key==='access'?'classes':key); panel.classList.toggle('ac-view',key==='access'); back.hidden=key==='dashboard';
   var t=tabs.find(function(x){return x[0]===key;}); bar.hidden=!t;
   if(t){tab=key; bar.querySelectorAll('button').forEach(function(b){var on=b.dataset.t===key; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);}); bar.querySelector('p').textContent=t[2];
-    if(key==='classes') drawClassAdmin();}
+    if(key==='classes'||key==='access') drawClassAdmin();}
   if(key==='dashboard') draw();
 };
 draw();
@@ -8143,5 +8153,17 @@ bar.onclick=function(e){var b=e.target.closest('button'); if(!b)return; var g=b.
 })();
 </script>
 <script src="rev27.js"></script>
+<style>
+#admin-panel .admin-section[data-section="classes"] .ca-box:not(#ac-box){display:flex}
+#admin-panel #ac-box,#admin-panel.ac-view .admin-section[data-section="classes"] .ca-box:not(#ac-box){display:none}
+#admin-panel.ac-view #ac-box{display:flex}
+.ca-box.ln h3{margin-top:1rem;font-weight:800;color:#0f172a}
+#ac-box label{font-weight:700;font-size:.8rem;color:#334155;display:block}#ac-box select{display:block;width:100%;margin-top:.3rem}
+.ac-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+#ac-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:.5rem}
+#ac-months p{grid-column:1/-1}
+#ac-months button{padding:.7rem;border-radius:.7rem;font-weight:700;background:#f1f2f7;color:#334155;cursor:pointer}
+#ac-months button[aria-pressed="true"]{background:#047857;color:#fff}
+</style>
 </body>
 </html>
