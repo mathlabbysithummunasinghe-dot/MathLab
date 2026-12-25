@@ -8036,7 +8036,7 @@ function draw(){
 // Content Studio: one place for every "add" tool, as tabs over the existing screens
 var studio=document.createElement('a'); studio.innerHTML='<i class="fa-solid fa-circle-plus"></i> <span>Content Studio</span>';
 studio.onclick=function(){showAdminSection(tab);};
-var tabs=[['classes','Grade lesson','Grade 8, 10, 11 පාඩමක්, video, PDF, quiz සහ marks'],
+var tabs=[['rev27','2027 lessons','2027 Revision: මාසයක් තෝරලා lessons add කරන්න'],['classes','Grade lesson','Grade 8, 10, 11 පාඩමක්, video, PDF, quiz සහ marks'],
  ['lessons','2026 lesson','2026 revision සතියකට අලුත් පාඩමක් හෝ PDF එකක්'],
  ['weeks','2026 weeks','සති සහ පාඩම් edit, lock, delete කිරීම'],
  ['quizbuilder','2026 quiz','2026 පාඩමකට quiz හෝ HTML quiz'],
@@ -8142,5 +8142,6 @@ bar.onclick=function(e){var b=e.target.closest('button'); if(!b)return; var g=b.
   else if(g!=='home') document.getElementById(g).scrollIntoView({behavior:'smooth'});};
 })();
 </script>
+<script src="rev27.js"></script>
 </body>
 </html>
