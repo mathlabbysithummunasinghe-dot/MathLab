@@ -1727,11 +1727,11 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
             <div id="auth-hero-panel" class="flex-1 max-w-md flex-col items-center lg:items-start text-center lg:text-left">
                 <div id="auth-hero-visual" class="w-full max-w-xs mx-auto lg:mx-0"></div>
                 <div class="space-y-3 mt-2">
-                    <h2 id="hero-headline" class="text-2xl xl:text-3xl font-black text-white leading-tight">O/L ගණිතය සති 16කින්<br>සම්පූර්ණයෙන් ආවරණය කරමු</h2>
-                    <p id="hero-subheadline" class="text-sm text-slate-400 leading-relaxed">Live Zoom classes, weekly quizzes, සහ සම්පූර්ණ 16 සති පුනරීක්ෂණ සැලැස්මක් — MathLab සමගින්.</p>
+                    <h2 id="hero-headline" class="text-2xl xl:text-3xl font-black text-white leading-tight">ගණිතය පියවරෙන් පියවර<br>හොඳින් ඉගෙන ගනිමු</h2>
+                    <p id="hero-subheadline" class="text-sm text-slate-400 leading-relaxed">Grade 8, 10, 11 පාඩම්, live Zoom පන්ති සහ quizzes, එකම තැනකින්.</p>
                     <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-2">
                         <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-indigo-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-video mr-1.5"></i>Live Classes</span>
-                        <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-emerald-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-layer-group mr-1.5"></i>Weeks 16ක් සම්පූර්ණයි</span>
+                        <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-emerald-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-layer-group mr-1.5"></i>Grade 8, 10, 11</span>
                         <span class="bg-slate-900/80 border border-slate-800 text-[11px] font-bold text-yellow-300 px-3 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-circle-question mr-1.5"></i>Weekly Quizzes</span>
                     </div>
                 </div>
@@ -2041,13 +2041,22 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-800 pb-4 gap-4">
                     <div>
                         <h2 class="text-xl font-black flex items-center gap-2"><i class="fa-solid fa-shield-halved text-indigo-400"></i> MathLab Admin Control Center</h2>
-                        <p class="text-xs text-slate-400 mt-1">සති 16 ක සම්පූර්ණ ප්ලෑන් එක, පාඩම්, PDFs සහ Zoom විස්තර පාලනය කිරීම</p>
+                        <p class="text-xs text-slate-400 mt-1">Grade පන්ති, පාඩම්, quizzes සහ Zoom විස්තර පාලනය කිරීම</p>
                     </div>
                     <span id="admin-role-badge" class="bg-indigo-600/20 text-indigo-400 text-xs font-extrabold px-3 py-1.5 rounded-xl border border-indigo-500/30 whitespace-nowrap">Admin</span>
                 </div>
 
                 <div class="admin-section hidden" data-section="classes">
-<div class="ca-box"><h3>Add a class video</h3><select id="ca-cls" class="ca-cls" aria-label="Class"></select><input id="ca-month" type="month" aria-label="Month"><input id="ca-title" placeholder="Video title"><input id="ca-url" placeholder="YouTube or Google Drive link"><button id="ca-add">Add video</button><ul id="ca-videos"></ul></div>
+<div class="ca-box ln"><h3>Add a lesson</h3>
+<div id="ln-cls" class="ln-chips"></div><input type="hidden" id="ca-cls">
+<label>Month<input id="ca-month" type="month"></label>
+<label>Lesson title<input id="ca-title"></label>
+<label>Video link (YouTube or Drive)<input id="ca-url" type="url"></label><label class="ln-up">or upload a video<input type="file" accept="video/*" data-to="ca-url"></label>
+<label>PDF link<input id="ln-pdf" type="url"></label><label class="ln-up">or upload a PDF<input type="file" accept="application/pdf" data-to="ln-pdf"></label>
+<label>Quiz: question, then one answer per line. Put * before the correct one. Leave an empty line between questions.<textarea id="ln-quiz" rows="6" placeholder="2 + 3 = ?&#10;4&#10;*5&#10;6"></textarea></label>
+<label>Interactive lesson HTML (optional)<textarea id="ln-html" rows="3"></textarea></label>
+<button id="ca-add">Add lesson</button> <button id="ln-cancel" hidden>Cancel edit</button>
+<ul id="ca-videos"></ul></div>
 <div class="ca-box"><h3>Give a student access</h3><select id="ca-student" aria-label="Student"></select><select id="ca-acls" class="ca-cls" aria-label="Class"></select><input id="ca-amonth" type="month" aria-label="Month"><button id="ca-grant">Give access</button><ul id="ca-access"></ul></div>
 </div>
 <!-- DASHBOARD (default landing view — just the at-a-glance stats, everything else lives behind its own sidebar link now) -->
@@ -3097,6 +3106,8 @@ if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
                 updatedAt: Date.now()
             });
             try {
+                const kb = Math.round(new Blob([JSON.stringify(payload)]).size / 1024);
+                if (kb > 850 && currentUser && isAdminUser(currentUser)) showToast(`Cloud storage is almost full (${kb} KB of about 1024 KB). Export a backup.`, 'error');
                 cloudDocRef.set(payload, { merge: true }).catch(err => console.warn('Cloud sync push failed:', err));
             } catch (err) {
                 console.warn('Cloud sync push failed (invalid data):', err);
@@ -3961,10 +3972,10 @@ if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
                 quizSubmit: "පිළිතුරු එවන්න",
                 quizResultPrefix: "ඔබේ ලකුණ:",
                 quizClose: "වසන්න",
-                heroHeadline: "O/L ගණිතය සති 16කින්<br>සම්පූර්ණයෙන් ආවරණය කරමු",
-                heroSub: "Live Zoom classes, weekly quizzes, සහ සම්පූර්ණ 16 සති පුනරීක්ෂණ සැලැස්මක් — MathLab සමගින්.",
+                heroHeadline: "ගණිතය පියවරෙන් පියවර<br>හොඳින් ඉගෙන ගනිමු",
+                heroSub: "Grade 8, 10, 11 පාඩම්, live Zoom පන්ති සහ quizzes, එකම තැනකින්.",
                 heroChip1: "Live Classes",
-                heroChip2: "Weeks 16ක් සම්පූර්ණයි",
+                heroChip2: "Grade 8, 10, 11",
                 heroChip3: "Weekly Quizzes"
             },
             en: {
@@ -4036,10 +4047,10 @@ if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
                 quizSubmit: "Submit Answers",
                 quizResultPrefix: "Your score:",
                 quizClose: "Close",
-                heroHeadline: "O/L Mathematics<br>in Just 16 Weeks",
-                heroSub: "Live Zoom classes, weekly quizzes, and a complete 16-week revision plan — all in MathLab.",
+                heroHeadline: "Learn Mathematics<br>step by step",
+                heroSub: "Grade 8, 10 and 11 lessons, live Zoom classes and quizzes in one place.",
                 heroChip1: "Live Classes",
-                heroChip2: "16 Weeks Complete",
+                heroChip2: "Grade 8, 10, 11",
                 heroChip3: "Weekly Quizzes"
             }
         };
@@ -8299,8 +8310,16 @@ weeksData = pickWeeks();
     var months=list.map(function(v){return v.month;}).filter(function(m,i,a){return a.indexOf(m)===i;}).sort().reverse();
     box.innerHTML='<div><button data-x>Back</button><h2>'+CLS[id]+' · 2027</h2>'+(months.length?months.map(function(m){
       var ok=admin||mine.indexOf(m)>-1, label=new Date(m+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});
-      return '<section><h3>'+label+'</h3>'+(ok?list.filter(function(v){return v.month===m;}).map(function(v){return '<p>'+escapeHtml(v.title)+'</p>'+player(v.url);}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</section>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
-    box.onclick=function(e){var b=e.target.closest('button'); if(!b)return; box.remove();
+      return '<section><h3>'+label+'</h3>'+(ok?list.filter(function(v){return v.month===m;}).map(function(v){return '<article class="ln-card"><p>'+escapeHtml(v.title)+'</p>'+(v.url?player(v.url):'')+(v.pdf?'<a href="'+escapeHtml(encodeURI(v.pdf))+'" target="_blank" rel="noopener">PDF බාගන්න</a>':'')
+      +(v.html?'<iframe sandbox="allow-scripts allow-forms" loading="lazy" srcdoc="'+escapeHtml(v.html).replace(/"/g,'&quot;')+'"></iframe>':'')
+      +((v.quiz||[]).length?'<details><summary>Quiz ('+v.quiz.length+')</summary><div data-quiz="'+v.id+'">'+v.quiz.map(function(q,n){return '<fieldset><legend>'+escapeHtml(q.q)+'</legend>'+q.options.map(function(o,i){return '<label><input type="radio" name="q'+v.id+n+'" value="'+i+'"> '+escapeHtml(o)+'</label>';}).join('')+'</fieldset>';}).join('')+'<button data-check="'+v.id+'">පිළිතුරු බලන්න</button><output></output></div></details>':'')+'</article>';}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</section>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
+    box.onclick=function(e){var b=e.target.closest('button'); if(!b)return;
+      if(b.dataset.check){var v=list.find(function(x){return x.id===b.dataset.check;}), w=b.parentNode, score=0;
+        w.querySelectorAll('fieldset').forEach(function(f,n){var c=f.querySelector('input:checked'), right=v.quiz[n].correct; if(c&&+c.value===right) score++;
+          f.querySelectorAll('label').forEach(function(l,i){l.style.color=i===right?'#047857':(c&&+c.value===i?'#be123c':'');});});
+        w.querySelector('output').textContent='ලකුණු '+score+'/'+v.quiz.length;
+        var u=me(); u.classScores=u.classScores||{}; if(!u.classScores[v.id]){u.classScores[v.id]={correct:score,total:v.quiz.length,date:Date.now()}; localStorage.setItem('moramaths_users',JSON.stringify(users)); save();} return;}
+      box.remove();
       if(b.dataset.ask){sidebarAction('contact'); var i=$('my-message-input'); if(i) i.value='Please give me access: '+CLS[id]+', '+b.dataset.ask;}};
   };
   window.drawClassAdmin=function(){
@@ -8308,7 +8327,7 @@ weeksData = pickWeeks();
     document.querySelectorAll('.ca-cls').forEach(function(el){if(!el.options.length) el.innerHTML=Object.keys(CLS).map(function(k){return '<option value="'+k+'">'+CLS[k]+'</option>';}).join('');});
     var st=$('ca-student'), keep=st.value;
     st.innerHTML=users.filter(function(u){return !isAdminUser(u);}).map(function(u){return '<option value="'+escapeHtml(u.username)+'">'+escapeHtml(u.fullname+' ('+u.username+')')+'</option>';}).join(''); if(keep) st.value=keep;
-    $('ca-videos').innerHTML=videos().map(function(v){return '<li>'+CLS[v.cls]+', '+v.month+': '+escapeHtml(v.title)+'<button data-del="'+v.id+'">Delete</button></li>';}).join('');
+    $('ca-videos').innerHTML=videos().filter(function(v){return v.cls===$('ca-cls').value;}).sort(function(a,b){return b.month.localeCompare(a.month);}).map(function(v){return '<li>'+v.month+': '+escapeHtml(v.title)+'<span><button data-edit="'+v.id+'">Edit</button> <button data-del="'+v.id+'">Delete</button></span></li>';}).join('')||'<li>No lessons in this class yet.</li>';
     var u=users.find(function(x){return x.username===st.value;}), a=(u&&u.classAccess)||{};
     $('ca-access').innerHTML=Object.keys(a).map(function(k){return a[k].map(function(m){return '<li>'+CLS[k]+', '+m+'<button data-rm="'+k+'|'+m+'">Remove</button></li>';}).join('');}).join('')||'<li>No class access yet.</li>';
   };
@@ -8316,12 +8335,32 @@ weeksData = pickWeeks();
     u.classAccess=u.classAccess||{}; var l=(u.classAccess[k]||[]).filter(function(x){return x!==m;}); if(on)l.push(m); u.classAccess[k]=l;
     localStorage.setItem('moramaths_users',JSON.stringify(users)); save(); drawClassAdmin();}
   function setVideos(v){localStorage.setItem('mathlab_class_videos',JSON.stringify(v)); save(); drawClassAdmin();}
-  $('ca-add').onclick=function(){var t=$('ca-title').value.trim(), url=$('ca-url').value.trim(), m=$('ca-month').value;
-    if(!t||!m||!/^https?:\/\//.test(url)){showToast('Add a month, title and link','error');return;}
-    setVideos(videos().concat({id:uid(),cls:$('ca-cls').value,month:m,title:t,url:url})); $('ca-title').value='';$('ca-url').value='';};
+  var editing='';
+  function pick(k){$('ca-cls').value=k; $('ln-cls').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k);}); if(currentUser) drawClassAdmin();}
+  $('ln-cls').innerHTML=Object.keys(CLS).map(function(k){return '<button type="button" data-k="'+k+'">'+CLS[k]+'</button>';}).join('');
+  $('ln-cls').onclick=function(e){if(e.target.dataset.k) pick(e.target.dataset.k);};
+  function parseQuiz(t){return t.trim()?t.trim().split(/\n\s*\n/).map(function(block){
+    var l=block.split('\n').map(function(x){return x.trim();}).filter(Boolean), o=l.slice(1), c=o.findIndex(function(x){return x[0]==='*';});
+    if(o.length<2||c<0) throw new Error('Check this question: '+l[0]);
+    return {q:l[0],options:o.map(function(x){return x.replace(/^\*\s*/,'');}),correct:c};}):[];}
+  function reset(){editing=''; ['ca-title','ca-url','ln-pdf','ln-quiz','ln-html'].forEach(function(i){$(i).value='';}); $('ca-add').textContent='Add lesson'; $('ln-cancel').hidden=true;}
+  $('ln-cancel').onclick=reset;
+  $('ca-add').onclick=function(){var quiz; try{quiz=parseQuiz($('ln-quiz').value);}catch(e){showToast(e.message,'error');return;}
+    var x={id:editing||uid(),cls:$('ca-cls').value,month:$('ca-month').value,title:$('ca-title').value.trim(),url:$('ca-url').value.trim(),pdf:$('ln-pdf').value.trim(),quiz:quiz,html:$('ln-html').value.trim()};
+    if(!x.month||!x.title||!(x.url||x.pdf||x.html||quiz.length)){showToast('Add a month, a title and at least one item','error');return;}
+    if([x.url,x.pdf].some(function(u){return u&&!/^https?:\/\//.test(u);})){showToast('Links must start with https://','error');return;}
+    var all=videos(), at=all.findIndex(function(v){return v.id===x.id;}); if(at<0) all.push(x); else all[at]=x;
+    reset(); setVideos(all); showToast('Lesson saved','success');};
+  document.querySelectorAll('.ln-up input').forEach(function(f){f.onchange=function(){if(!f.files[0])return; var b=$('ca-add'); b.disabled=true; showToast('Uploading...','success');
+    uploadFileToR2(f.files[0],'class-lessons').then(function(r){$(f.dataset.to).value=r.url||r; showToast('Uploaded','success');}).catch(function(e){showToast(e.message,'error');}).finally(function(){b.disabled=false; f.value='';});};});
+  pick('8-si');
   $('ca-grant').onclick=function(){setAccess($('ca-acls').value,$('ca-amonth').value,true);};
   $('ca-student').onchange=drawClassAdmin;
-  $('ca-videos').onclick=function(e){var id=e.target.dataset.del; if(id) setVideos(videos().filter(function(v){return v.id!==id;}));};
+  $('ca-videos').onclick=function(e){var d=e.target.dataset;
+    if(d.del&&confirm('Delete this lesson?')) setVideos(videos().filter(function(v){return v.id!==d.del;}));
+    if(d.edit){var v=videos().find(function(x){return x.id===d.edit;}); editing=v.id; $('ca-month').value=v.month; $('ca-title').value=v.title; $('ca-url').value=v.url||''; $('ln-pdf').value=v.pdf||''; $('ln-html').value=v.html||'';
+      $('ln-quiz').value=(v.quiz||[]).map(function(q){return [q.q].concat(q.options.map(function(o,i){return (i===q.correct?'*':'')+o;})).join('\n');}).join('\n\n');
+      $('ca-add').textContent='Save changes'; $('ln-cancel').hidden=false; $('ca-title').focus();}};
   $('ca-access').onclick=function(e){var r=e.target.dataset.rm; if(r){var x=r.split('|'); setAccess(x[0],x[1],false);}};
 })();
 </script>
@@ -8371,5 +8410,53 @@ window.loadReelsVideo=function(){
 };
 })();
 </script>
+<style>
+#lesson-code-content{background:#fff}
+#lv-load{position:absolute;inset:0;display:none;flex-direction:column;gap:14px;padding:24px;background:#fff;z-index:2}
+#lv-load.on{display:flex}
+#lv-load i{display:block;height:18px;border-radius:8px;background:linear-gradient(90deg,#eceef5 25%,#f8f9fc 50%,#eceef5 75%) 0 0/200% 100%;animation:lvs 1.1s linear infinite}
+#lv-load i:first-child{height:34%;border-radius:14px}
+@keyframes lvs{to{background-position:-200% 0}}
+@media (max-width:640px){#lesson-modal-box{width:100vw!important;height:100dvh!important;border-radius:0!important;padding:8px!important}}
+@media (prefers-reduced-motion:reduce){#lv-load i{animation:none}}
+</style>
+<script>
+(function(){
+var frame=document.getElementById('lesson-code-frame'), modal=document.getElementById('lesson-code-modal');
+var load=document.createElement('div'); load.id='lv-load'; load.setAttribute('aria-label','Loading lesson'); load.innerHTML='<i></i><i></i><i style="width:70%"></i><i style="width:45%"></i>';
+document.getElementById('lesson-code-content').appendChild(load);
+var timer; function done(){clearTimeout(timer); load.classList.remove('on');}
+frame.addEventListener('load',done);
+var close=window.closeLessonCodeModal, view=window.viewLessonCode, pushed=false;
+window.viewLessonCode=function(id){
+ view(id);
+ if(!frame.classList.contains('hidden')){load.classList.add('on'); clearTimeout(timer); timer=setTimeout(done,8000);}
+ if(!pushed){history.pushState({lesson:1},''); pushed=true;}
+};
+window.closeLessonCodeModal=function(){done(); close(); if(pushed){pushed=false; history.back();}};
+// phone back button / Esc closes the lesson instead of leaving the app
+window.addEventListener('popstate',function(){if(pushed){pushed=false; done(); close();}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.classList.contains('hidden'))closeLessonCodeModal();});
+var btn=document.createElement('button'); btn.title='Restart lesson'; btn.setAttribute('aria-label','Restart lesson');
+btn.className='w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center text-xs cursor-pointer';
+btn.innerHTML='<i class="fa-solid fa-rotate-right"></i>';
+btn.onclick=function(){var s=frame.srcdoc; if(s){load.classList.add('on'); clearTimeout(timer); timer=setTimeout(done,8000); frame.srcdoc=s;}};
+var x=document.querySelector('[onclick="closeLessonCodeModal()"]'); x.parentNode.insertBefore(btn,x);
+addEventListener('offline',function(){showToast('You are offline. Changes will not reach the cloud.','error');});
+})();
+</script>
+<style>
+#sidebar-link-schedule,[onclick="sidebarAction('schedule')"]{display:none!important}
+.ln label{display:block;font-size:.8rem;font-weight:700;color:#334155;margin:.7rem 0}
+.ln input:not([type=file]),.ln textarea{display:block;width:100%;margin-top:.3rem;padding:.6rem;border:1px solid #d8dbe6;border-radius:.6rem;background:#fff;color:#0f172a;font-weight:500}
+.ln .ln-up{margin-top:-.3rem;font-weight:500;color:#64748b}
+.ln-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+.ca-box .ln-chips button{background:#eceef5;color:#334155;padding:.5rem .9rem;border-radius:999px;font-weight:700}
+.ca-box .ln-chips button.on{background:#4f46e5;color:#fff}
+.ln-card{background:#fff;border:1px solid #e6e8f0;border-radius:1rem;padding:1rem;margin:.6rem 0;display:flex;flex-direction:column;gap:.7rem}
+.ln-card>p{font-weight:800;color:#0f172a}.ln-card>a{color:#4f46e5;font-weight:700}
+#cv .ln-card iframe[srcdoc]{aspect-ratio:auto;height:70vh}
+.ln-card fieldset{margin:.6rem 0}.ln-card legend{font-weight:700}.ln-card fieldset label{display:block;padding:.3rem 0}
+</style>
 </body>
 </html>
