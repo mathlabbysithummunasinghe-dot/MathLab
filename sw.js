@@ -3,11 +3,13 @@
 // does NOT cache Firebase/Firestore calls or any other cross-origin requests —
 // those always go straight to the network so student data stays live and
 // accurate. Bump CACHE_NAME whenever the app shell changes to force a refresh.
-const CACHE_NAME = 'mathlab-shell-v1';
+const CACHE_NAME = 'mathlab-shell-v2';
+const LIB_CACHE = 'mathlab-libs-v1';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './output.css',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -23,33 +25,39 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== LIB_CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
+// Libraries and fonts used by the app and by interactive lessons.
+const LIB_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const isLib = LIB_HOSTS.includes(url.hostname);
+  if (!isLib && url.origin !== self.location.origin) return; // Firebase, videos etc. go straight to network
 
-  // Only handle simple same-origin GET requests for the app shell itself.
-  // Everything else (Firebase, EmailJS, YouTube, Google Drive, R2 uploads,
-  // cross-origin anything) is left completely alone and goes straight to
-  // the network, untouched by the cache.
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) {
+  const cached = caches.match(req);
+  const network = fetch(req).then((res) => {
+    if (res.ok || res.type === 'opaque') {
+      const copy = res.clone();
+      caches.open(isLib ? LIB_CACHE : CACHE_NAME).then((c) => c.put(req, copy));
+    }
+    return res;
+  });
+  event.waitUntil(network.catch(() => {}));
+
+  if (isLib) { // saved copy first: instant on repeat visits
+    event.respondWith(cached.then((c) => c || network));
     return;
   }
-
+  // App files: fresh from network, but fall back to the saved copy after 3 s
+  const slow = new Promise((resolve) => setTimeout(resolve, 3000)).then(() => cached);
   event.respondWith(
-    fetch(req)
-      .then((networkResponse) => {
-        // Network succeeded — use it, and refresh the cached copy for next time offline.
-        const copy = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        return networkResponse;
-      })
-      .catch(() =>
-        // Offline / request failed — fall back to whatever we have cached.
-        caches.match(req).then((cached) => cached || caches.match('./index.html'))
-      )
+    Promise.race([network, slow.then((c) => c || network)])
+      .catch(() => cached.then((c) => c || caches.match('./index.html')))
   );
 });

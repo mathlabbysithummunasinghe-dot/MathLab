@@ -2053,7 +2053,15 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
 <label>Lesson title<input id="ca-title"></label>
 <label>Video link (YouTube or Drive)<input id="ca-url" type="url"></label><label class="ln-up">or upload a video<input type="file" accept="video/*" data-to="ca-url"></label>
 <label>PDF link<input id="ln-pdf" type="url"></label><label class="ln-up">or upload a PDF<input type="file" accept="application/pdf" data-to="ln-pdf"></label>
-<label>Quiz: question, then one answer per line. Put * before the correct one. Leave an empty line between questions.<textarea id="ln-quiz" rows="6" placeholder="2 + 3 = ?&#10;4&#10;*5&#10;6"></textarea></label>
+<div class="qb"><b>Add quiz questions</b>
+<input id="qb-q" placeholder="Question" aria-label="Question">
+<div id="qb-o"></div>
+<div class="qb-math">Maths: <button type="button" data-tex="\frac{1}{2}">Fraction</button><button type="button" data-tex="x^{2}">Power</button><button type="button" data-tex="\sqrt{x}">Square root</button></div>
+<label>Picture (optional)<input type="file" id="qb-file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<input id="qb-img" type="url" placeholder="or paste an image link" aria-label="Image link">
+<div id="qb-prev"></div>
+<button type="button" id="qb-add">Add this question</button><p id="qb-n" role="status"></p></div>
+<label>Or paste / edit the questions here: question, then one answer per line. Put * before the correct one. Leave an empty line between questions.<textarea id="ln-quiz" rows="6" placeholder="2 + 3 = ?&#10;4&#10;*5&#10;6"></textarea></label>
 <label>Interactive lesson HTML (optional)<textarea id="ln-html" rows="3"></textarea></label>
 <button id="ca-add">Add lesson</button> <button id="ln-cancel" hidden>Cancel edit</button>
 <ul id="ca-videos"></ul></div>
@@ -8312,7 +8320,8 @@ weeksData = pickWeeks();
       var ok=admin||mine.indexOf(m)>-1, label=new Date(m+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});
       return '<section><h3>'+label+'</h3>'+(ok?list.filter(function(v){return v.month===m;}).map(function(v){return '<article class="ln-card"><p>'+escapeHtml(v.title)+'</p>'+(v.url?player(v.url):'')+(v.pdf?'<a href="'+escapeHtml(encodeURI(v.pdf))+'" target="_blank" rel="noopener">PDF බාගන්න</a>':'')
       +(v.html?'<iframe sandbox="allow-scripts allow-forms" loading="lazy" srcdoc="'+escapeHtml(v.html).replace(/"/g,'&quot;')+'"></iframe>':'')
-      +((v.quiz||[]).length?'<details><summary>Quiz ('+v.quiz.length+')</summary><div data-quiz="'+v.id+'">'+v.quiz.map(function(q,n){return '<fieldset><legend>'+escapeHtml(q.q)+'</legend>'+q.options.map(function(o,i){return '<label><input type="radio" name="q'+v.id+n+'" value="'+i+'"> '+escapeHtml(o)+'</label>';}).join('')+'</fieldset>';}).join('')+'<button data-check="'+v.id+'">පිළිතුරු බලන්න</button><output></output></div></details>':'')+'</article>';}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</section>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
+      +((v.quiz||[]).length?'<details><summary>Quiz ('+v.quiz.length+')'+(((me().classScores||{})[v.id])?', ඔබේ ලකුණු '+me().classScores[v.id].correct+'/'+me().classScores[v.id].total:'')+'</summary><div data-quiz="'+v.id+'">'+v.quiz.map(function(q,n){return '<fieldset><legend>'+escapeHtml(q.q)+'</legend>'+(q.img?'<img class="q-img" loading="lazy" alt="ප්‍රශ්නයේ රූපය" src="'+escapeHtml(encodeURI(q.img))+'">':'')+q.options.map(function(o,i){return '<label><input type="radio" name="q'+v.id+n+'" value="'+i+'"> '+escapeHtml(o)+'</label>';}).join('')+'</fieldset>';}).join('')+'<button data-check="'+v.id+'">පිළිතුරු බලන්න</button><output></output></div></details>':'')+'</article>';}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</section>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
+    window.drawMath(box);
     box.onclick=function(e){var b=e.target.closest('button'); if(!b)return;
       if(b.dataset.check){var v=list.find(function(x){return x.id===b.dataset.check;}), w=b.parentNode, score=0;
         w.querySelectorAll('fieldset').forEach(function(f,n){var c=f.querySelector('input:checked'), right=v.quiz[n].correct; if(c&&+c.value===right) score++;
@@ -8340,9 +8349,10 @@ weeksData = pickWeeks();
   $('ln-cls').innerHTML=Object.keys(CLS).map(function(k){return '<button type="button" data-k="'+k+'">'+CLS[k]+'</button>';}).join('');
   $('ln-cls').onclick=function(e){if(e.target.dataset.k) pick(e.target.dataset.k);};
   function parseQuiz(t){return t.trim()?t.trim().split(/\n\s*\n/).map(function(block){
-    var l=block.split('\n').map(function(x){return x.trim();}).filter(Boolean), o=l.slice(1), c=o.findIndex(function(x){return x[0]==='*';});
+    var all=block.split('\n').map(function(x){return x.trim();}).filter(Boolean), img=all.filter(function(x){return /^img:/i.test(x);}).map(function(x){return x.slice(4).trim();})[0]||'', l=all.filter(function(x){return !/^img:/i.test(x);}), o=l.slice(1), c=o.findIndex(function(x){return x[0]==='*';});
+    if(img&&!/^https:\/\//.test(img)) throw new Error('Image link must start with https://');
     if(o.length<2||c<0) throw new Error('Check this question: '+l[0]);
-    return {q:l[0],options:o.map(function(x){return x.replace(/^\*\s*/,'');}),correct:c};}):[];}
+    return {q:l[0],img:img,options:o.map(function(x){return x.replace(/^\*\s*/,'');}),correct:c};}):[];}
   function reset(){editing=''; ['ca-title','ca-url','ln-pdf','ln-quiz','ln-html'].forEach(function(i){$(i).value='';}); $('ca-add').textContent='Add lesson'; $('ln-cancel').hidden=true;}
   $('ln-cancel').onclick=reset;
   $('ca-add').onclick=function(){var quiz; try{quiz=parseQuiz($('ln-quiz').value);}catch(e){showToast(e.message,'error');return;}
@@ -8359,7 +8369,7 @@ weeksData = pickWeeks();
   $('ca-videos').onclick=function(e){var d=e.target.dataset;
     if(d.del&&confirm('Delete this lesson?')) setVideos(videos().filter(function(v){return v.id!==d.del;}));
     if(d.edit){var v=videos().find(function(x){return x.id===d.edit;}); editing=v.id; $('ca-month').value=v.month; $('ca-title').value=v.title; $('ca-url').value=v.url||''; $('ln-pdf').value=v.pdf||''; $('ln-html').value=v.html||'';
-      $('ln-quiz').value=(v.quiz||[]).map(function(q){return [q.q].concat(q.options.map(function(o,i){return (i===q.correct?'*':'')+o;})).join('\n');}).join('\n\n');
+      $('ln-quiz').value=(v.quiz||[]).map(function(q){return [q.q].concat(q.img?['img: '+q.img]:[],q.options.map(function(o,i){return (i===q.correct?'*':'')+o;})).join('\n');}).join('\n\n');
       $('ca-add').textContent='Save changes'; $('ln-cancel').hidden=false; $('ca-title').focus();}};
   $('ca-access').onclick=function(e){var r=e.target.dataset.rm; if(r){var x=r.split('|'); setAccess(x[0],x[1],false);}};
 })();
@@ -8446,7 +8456,6 @@ addEventListener('offline',function(){showToast('You are offline. Changes will n
 })();
 </script>
 <style>
-#sidebar-link-schedule,[onclick="sidebarAction('schedule')"]{display:none!important}
 .ln label{display:block;font-size:.8rem;font-weight:700;color:#334155;margin:.7rem 0}
 .ln input:not([type=file]),.ln textarea{display:block;width:100%;margin-top:.3rem;padding:.6rem;border:1px solid #d8dbe6;border-radius:.6rem;background:#fff;color:#0f172a;font-weight:500}
 .ln .ln-up{margin-top:-.3rem;font-weight:500;color:#64748b}
@@ -8457,6 +8466,79 @@ addEventListener('offline',function(){showToast('You are offline. Changes will n
 .ln-card>p{font-weight:800;color:#0f172a}.ln-card>a{color:#4f46e5;font-weight:700}
 #cv .ln-card iframe[srcdoc]{aspect-ratio:auto;height:70vh}
 .ln-card fieldset{margin:.6rem 0}.ln-card legend{font-weight:700}.ln-card fieldset label{display:block;padding:.3rem 0}
+</style>
+<style>
+.qb{border:1px solid #d8dbe6;border-radius:.8rem;padding:.8rem;margin:.7rem 0}
+.qb-row{display:flex;gap:.6rem;align-items:center}.ln .qb-row input[type=radio]{width:1.2rem;height:1.2rem;margin:0;flex:none}
+#mk-wrap{overflow-x:auto}#mk-wrap table{width:100%;border-collapse:collapse;font-size:.85rem;color:#0f172a}
+#mk-wrap th,#mk-wrap td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid #e6e8f0}
+</style>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);};
+// quiz form: writes into the same text box that "Add lesson" reads
+$('qb-o').innerHTML=[1,2,3,4].map(function(n){return '<div class="qb-row"><input type="radio" name="qb-c" value="'+(n-1)+'" aria-label="Answer '+n+' is correct"><input class="qb-a" placeholder="Answer '+n+'" aria-label="Answer '+n+'"></div>';}).join('');
+function count(){var t=$('ln-quiz').value.trim(); $('qb-n').textContent=t?t.split(/\n\s*\n/).length+' question(s) added. Press Add lesson to save.':'Tick the circle next to the correct answer.';}
+$('qb-add').onclick=function(){
+  var q=$('qb-q').value.trim(), c=document.querySelector('input[name=qb-c]:checked'), ans=[].map.call(document.querySelectorAll('.qb-a'),function(x){return x.value.trim();});
+  if(!q||ans.filter(Boolean).length<2||!c||!ans[+c.value]){showToast('Type a question, 2 or more answers, and tick the correct one','error');return;}
+  var img=$('qb-img').value.trim(); if(img&&!/^https:\/\//.test(img)){showToast('Image link must start with https://','error');return;}
+  var block=[q].concat(img?['img: '+img]:[],ans.map(function(a,i){return a?(i===+c.value?'*':'')+a:'';}).filter(Boolean)).join('\n');
+  var t=$('ln-quiz').value.trim(); $('ln-quiz').value=t?t+'\n\n'+block:block;
+  $('qb-q').value=''; $('qb-img').value=''; $('qb-file').value=''; document.querySelectorAll('.qb-a').forEach(function(x){x.value='';}); c.checked=false; count(); preview(); $('qb-q').focus();
+};
+$('ln-quiz').oninput=count; count();
+// live preview, maths buttons and picture upload
+var last=$('qb-q'), form=document.querySelector('.qb');
+form.addEventListener('focusin',function(e){if(e.target.matches('#qb-q,.qb-a')) last=e.target;});
+function preview(){
+  var ans=[].map.call(document.querySelectorAll('.qb-a'),function(x){return x.value.trim();}).filter(Boolean), img=$('qb-img').value.trim();
+  $('qb-prev').innerHTML=($('qb-q').value||img)?'<p>'+escapeHtml($('qb-q').value)+'</p>'+(/^https:\/\//.test(img)?'<img class="q-img" alt="" src="'+escapeHtml(encodeURI(img))+'">':'')+ans.map(function(a){return '<div>○ '+escapeHtml(a)+'</div>';}).join(''):'';
+  window.drawMath($('qb-prev'));
+}
+form.addEventListener('input',preview);
+form.querySelector('.qb-math').onclick=function(e){var t=e.target.dataset.tex; if(!t)return;
+  var s=last.selectionStart, v=last.value, inside=(v.slice(0,s).split('$').length%2)===0;
+  last.value=v.slice(0,s)+(inside?t:'$'+t+'$')+v.slice(last.selectionEnd); last.focus(); preview();};
+$('qb-file').onchange=function(){var f=this.files[0]; if(!f)return; var b=$('qb-add'); b.disabled=true; showToast('Uploading picture...','success');
+  uploadFileToR2(f,'quiz-images').then(function(r){$('qb-img').value=r.url||r; preview();}).catch(function(e){showToast(e.message,'error');}).finally(function(){b.disabled=false;});};
+
+// marks table for the selected class
+var box=document.createElement('div'); box.className='ca-box';
+box.innerHTML='<h3>Quiz marks</h3><button type="button" id="mk-refresh">Refresh</button> <button type="button" id="mk-csv">Download CSV</button><div id="mk-wrap"></div>';
+$('ca-videos').closest('.ca-box').after(box);
+var rows=[];
+function marks(){
+  var cls=$('ca-cls').value, lessons=JSON.parse(localStorage.getItem('mathlab_class_videos')||'[]').filter(function(v){return v.cls===cls&&(v.quiz||[]).length;});
+  rows=[];
+  lessons.forEach(function(v){users.forEach(function(u){var s=(u.classScores||{})[v.id]; if(s) rows.push([u.fullname||u.username,u.studentId||'',v.title,s.correct+'/'+s.total,new Date(s.date).toLocaleDateString('en-CA'),s.date]);});});
+  rows.sort(function(a,b){return b[5]-a[5];});
+  $('mk-wrap').innerHTML=rows.length?'<table><tr><th>Student</th><th>ID</th><th>Lesson</th><th>Marks</th><th>Date</th></tr>'+rows.map(function(r){return '<tr>'+r.slice(0,5).map(function(x){return '<td>'+escapeHtml(String(x))+'</td>';}).join('')+'</tr>';}).join('')+'</table>':'<p>No marks for this class yet.</p>';
+}
+var draw=window.drawClassAdmin;
+window.drawClassAdmin=function(){draw(); if(currentUser&&isAdminUser(currentUser)){marks(); count();}};
+$('mk-refresh').onclick=marks;
+$('mk-csv').onclick=function(){
+  if(!rows.length){showToast('No marks to download','error');return;}
+  var csv=[['Student','ID','Lesson','Marks','Date']].concat(rows).map(function(r){return r.slice(0,5).map(function(x){x=String(x); if(/^[=+\-@]/.test(x)) x="'"+x; return '"'+x.replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})); a.download='marks-'+$('ca-cls').value+'.csv'; a.click();
+};
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+window.drawMath=function(el){
+  if(!window.renderMathInElement) return;
+  renderMathInElement(el,{throwOnError:false,delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}]});
+};
+</script>
+<style>
+.q-img{display:block;max-width:100%;max-height:320px;margin:.5rem 0;border-radius:.6rem;background:#fff}
+.qb-math{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.6rem 0;font-size:.8rem;font-weight:700}
+.ca-box .qb-math button{background:#eceef5;color:#1e293b;padding:.35rem .7rem}
+#qb-prev:not(:empty){border:1px dashed #c7cbe0;border-radius:.6rem;padding:.7rem;margin:.7rem 0;color:#0f172a;overflow-x:auto}
 </style>
 </body>
 </html>
