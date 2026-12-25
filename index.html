@@ -407,32 +407,8 @@
             return desmosLoadPromise;
         }
 
-        function openCalculator() {
-            document.body.style.overflow = 'hidden';
-            const container = document.getElementById('desmos-calculator-container');
-            if (desmosCalculatorInstance) {
-                // Desmos sizes itself off the container's on-screen dimensions, which
-                // are zero while the modal is hidden — force a resize now that it's visible.
-                desmosCalculatorInstance.resize();
-                return;
-            }
-            container.innerHTML = `<div class="h-full flex items-center justify-center text-center text-slate-500 text-xs p-6"><i class="fa-solid fa-spinner fa-spin mr-2"></i> ${currentLang === 'si' ? 'Calculator එක load වෙමින්...' : 'Loading calculator...'}</div>`;
-            loadDesmosScript().then(() => {
-                container.innerHTML = '';
-                desmosCalculatorInstance = Desmos.GraphingCalculator(container, {
-                    keypad: true,
-                    expressions: true,
-                    settingsMenu: true,
-                    zoomButtons: true,
-                    border: false
-                });
-            }).catch(() => {
-                container.innerHTML = `<div class="h-full flex items-center justify-center text-center text-slate-500 text-xs p-6">${currentLang === 'si' ? 'Calculator එක load වීමට අන්තර්ජාල සම්බන්ධතාවයක් අවශ්‍යයි.' : 'An internet connection is needed to load the calculator.'}</div>`;
-            });
-        }
-        function closeCalculator() {
-            document.body.style.overflow = '';
-        }
+        function openCalculator() {}
+        
 
         function ensureFocusAudio() {
             if (focusAudioCtx) return;
@@ -906,34 +882,9 @@
             return m ? m[1] : '';
         }
 
-        function switchSongPlaylistTab(lang) {
-            activeSongLang = lang;
-            stopSongPlayer();
-            ['english', 'sinhala', 'hindi'].forEach(l => {
-                const btn = document.getElementById(`song-tab-${l}`);
-                if (!btn) return;
-                const active = l === lang;
-                btn.className = `song-tab-btn flex-1 text-[10px] font-bold py-2 rounded-xl transition cursor-pointer ${active ? 'bg-indigo-600/30 border border-indigo-500/60 text-white' : 'bg-[#0f0c1a] border border-slate-800 text-slate-300'}`;
-            });
-            renderSongPlaylistList();
-        }
+        function switchSongPlaylistTab(lang) {}
 
-        function renderSongPlaylistList() {
-            const wrap = document.getElementById('song-playlist-list');
-            if (!wrap) return;
-            const songs = (songPlaylists[activeSongLang] || []);
-            if (!songs.length) {
-                wrap.innerHTML = `<p class="text-[10px] text-slate-600 italic py-2">${currentLang === 'si' ? 'තවම songs එකතු කර නැත.' : 'No songs added for this list yet.'}</p>`;
-                return;
-            }
-            wrap.innerHTML = songs.map(s => `
-                <button onclick="playSongPlaylistItem('${escapeHtml(s.id)}')" class="w-full flex items-center gap-2.5 bg-[#0f0c1a] hover:bg-indigo-600/15 border border-slate-800 hover:border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-left transition cursor-pointer">
-                    <i class="fa-brands fa-youtube text-rose-400"></i>
-                    <span class="text-xs font-bold text-slate-200 truncate flex-1">${escapeHtml(s.title)}</span>
-                    <i class="fa-solid fa-play text-[9px] text-slate-500"></i>
-                </button>
-            `).join('');
-        }
+        function renderSongPlaylistList() {}
 
         /* ============ BACKGROUND SONG PLAYER (YouTube IFrame Player API) ============
            Uses the real API (not a plain <iframe src=...>) so we can: (1) keep the video
@@ -1001,51 +952,13 @@
             }
         }
 
-        function playSongPlaylistItem(songId) {
-            const song = (songPlaylists[activeSongLang] || []).find(s => s.id === songId);
-            if (!song) return;
-            stopFocusTrack(); // don't overlap a real song with a generated ambient tone
-            const wrap = document.getElementById('song-player-wrap');
-            const errBox = document.getElementById('song-player-error');
-            const titleEl = document.getElementById('song-now-playing-title');
-            if (errBox) errBox.classList.add('hidden');
-            if (titleEl) titleEl.innerText = song.title || (currentLang === 'si' ? 'ගීතය' : 'Song');
-            currentPlayingSongTitle = song.title || (currentLang === 'si' ? 'ගීතය' : 'Song');
-            currentPlayingSongId = song.id;
-            wrap.classList.remove('hidden');
-            loadYouTubeIframeAPI();
-            if (ytApiReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-                ytPlayer.loadVideoById(song.videoId);
-            } else {
-                ytPendingVideoId = song.videoId; // API/player still initializing — plays as soon as it's ready
-            }
-            updateMiniPlayer();
-        }
+        function playSongPlaylistItem(songId) {}
 
-        function songNextTrack() {
-            const list = songPlaylists[activeSongLang] || [];
-            if (!list.length) return;
-            const idx = list.findIndex(s => s.id === currentPlayingSongId);
-            const next = list[(idx + 1 + list.length) % list.length];
-            playSongPlaylistItem(next.id);
-        }
+        function songNextTrack() {}
 
-        function songPrevTrack() {
-            const list = songPlaylists[activeSongLang] || [];
-            if (!list.length) return;
-            const idx = list.findIndex(s => s.id === currentPlayingSongId);
-            const prev = list[(idx - 1 + list.length) % list.length];
-            playSongPlaylistItem(prev.id);
-        }
+        function songPrevTrack() {}
 
-        function toggleSongPlayPause() {
-            if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
-            try {
-                const state = ytPlayer.getPlayerState(); // 1 = playing
-                if (state === 1) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
-            } catch (e) { /* player not ready */ }
-            setTimeout(updateMiniPlayer, 150);
-        }
+        function toggleSongPlayPause() {}
 
         /* Generic controls used by the mini-player / top indicator — delegate to
            whichever is currently active: an ambient Focus sound, or a playlist song. */
@@ -1054,18 +967,7 @@
         function miniPlayerTogglePlayPause() { if (currentPlayingSongTitle) toggleSongPlayPause(); else if (focusCurrentTrack) toggleFocusPlayPause(); }
         function miniPlayerStop() { stopFocusTrack(); stopSongPlayer(); }
 
-        function stopSongPlayer() {
-            const wrap = document.getElementById('song-player-wrap');
-            if (!wrap) return;
-            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
-                try { ytPlayer.stopVideo(); } catch (e) { /* player not ready yet — nothing to stop */ }
-            }
-            ytPendingVideoId = null;
-            currentPlayingSongTitle = null;
-            currentPlayingSongId = null;
-            wrap.classList.add('hidden');
-            updateMiniPlayer();
-        }
+        function stopSongPlayer() {}
 
         /* YouTube's oEmbed endpoint fails (401/403) for videos the owner has blocked from
            playing on other sites — this is exactly what causes "Error 153" in the player
@@ -1083,56 +985,14 @@
             }
         }
 
-        function previewSongUrl(lang) {
-            const urlEl = document.getElementById(`admin-song-url-${lang}`);
-            const url = urlEl.value.trim();
-            const videoId = extractYouTubeId(url);
-            if (!videoId) { showToast("Paste a valid YouTube link first", 'error'); return; }
-            const wrap = document.getElementById('admin-song-preview-wrap');
-            const iframe = document.getElementById('admin-song-preview-iframe');
-            iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-            wrap.classList.remove('hidden');
-            wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            checkYouTubeEmbeddable(videoId).then(ok => {
-                if (ok === false) showToast("⚠️ This video's owner has disabled embedding — students will see Error 153. Try a different link.", 'error');
-            });
-        }
+        
 
         /* ============ ADMIN: SONG PLAYLISTS MANAGER ============ */
-        function renderAdminSongPlaylists() {
-            ['english', 'sinhala', 'hindi'].forEach(lang => {
-                const wrap = document.getElementById(`admin-songs-${lang}`);
-                if (!wrap) return;
-                const songs = songPlaylists[lang] || [];
-                wrap.innerHTML = (songs.length ? songs.map(s => `
-                    <div class="flex items-center justify-between gap-2 bg-[#161224]/60 border border-slate-800 rounded-lg px-3 py-2">
-                        <span class="text-[11px] font-bold text-slate-200 truncate">${escapeHtml(s.title)}</span>
-                        <button onclick="deleteSongFromPlaylist('${lang}', '${s.id}')" class="w-6 h-6 rounded-md bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white flex items-center justify-center text-[9px] cursor-pointer transition"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                `).join('') : '<p class="text-[10px] text-slate-600 italic">No songs added yet.</p>');
-            });
-        }
+        
 
-        function addSongToPlaylist(lang) {
-            const titleEl = document.getElementById(`admin-song-title-${lang}`);
-            const urlEl = document.getElementById(`admin-song-url-${lang}`);
-            const title = titleEl.value.trim();
-            const url = urlEl.value.trim();
-            const videoId = extractYouTubeId(url);
-            if (!title || !videoId) { showToast("Enter a title and a valid YouTube link", 'error'); return; }
-            if (!songPlaylists[lang]) songPlaylists[lang] = [];
-            songPlaylists[lang].push({ id: uid(), title, videoId });
-            localStorage.setItem('moramaths_songplaylists', JSON.stringify(songPlaylists));
-            cloudPush();
-            titleEl.value = ''; urlEl.value = '';
-            showToast("Song added", 'success');
-        }
+        
 
-        function deleteSongFromPlaylist(lang, songId) {
-            songPlaylists[lang] = (songPlaylists[lang] || []).filter(s => s.id !== songId);
-            localStorage.setItem('moramaths_songplaylists', JSON.stringify(songPlaylists));
-            cloudPush();
-        }
+        
 
         /* ============ SHORT VIDEOS — ADMIN (upload/manage) ============ */
         function handleVideoFileSelect(inputEl, targetFieldId, labelId) {
@@ -3637,16 +3497,7 @@ if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
         let calcAngleMode = 'DEG';
         let calcShowingResult = false;
 
-        function toggleChatbotCalculator() {
-            const chatView = document.getElementById('chatbot-chat-view');
-            const calcView = document.getElementById('chatbot-calc-view');
-            const btn = document.getElementById('chatbot-calc-toggle-btn');
-            const showingCalc = calcView.classList.contains('hidden');
-            chatView.classList.toggle('hidden', showingCalc);
-            calcView.classList.toggle('hidden', !showingCalc);
-            btn.innerHTML = showingCalc ? '<i class="fa-solid fa-comment-dots"></i>' : '<i class="fa-solid fa-calculator"></i>';
-            btn.title = showingCalc ? 'Back to Chat' : 'Scientific Calculator';
-        }
+        
 
         function calcPrettify(expr) {
             return expr
@@ -6328,77 +6179,14 @@ localStorage.setItem('mathlab_weeks27_en', JSON.stringify(weeks27En));
             }
         }
 
-        function renderLeaderboard() {
-            const list = document.getElementById('leaderboard-list');
-            const empty = document.getElementById('leaderboard-empty');
-            const clearBtn = document.getElementById('leaderboard-clear-btn');
-            if (clearBtn) {
-                clearBtn.classList.toggle('hidden', !(currentUser && isAdminUser(currentUser)));
-                const clearTxt = document.getElementById('leaderboard-clear-text');
-                if (clearTxt) clearTxt.innerText = currentLang === 'si' ? 'Leaderboard එක Clear කරන්න' : 'Clear Leaderboard';
-            }
-            const ranked = users
-                .filter(u => !isAdminUser(u))
-                .map(u => ({ user: u, stats: computeUserStats(u) }))
-                .filter(r => r.stats.attempted > 0)
-                .sort((a, b) => b.stats.totalCorrect - a.stats.totalCorrect || b.stats.accuracy - a.stats.accuracy);
-
-            if (ranked.length === 0) {
-                list.innerHTML = '';
-                empty.classList.remove('hidden');
-                return;
-            }
-            empty.classList.add('hidden');
-            list.innerHTML = ranked.map((r, idx) => {
-                const rank = idx + 1;
-                const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'bg-slate-800';
-                const isMe = currentUser && r.user.username === currentUser.username;
-                return `
-                <div class="flex items-center gap-4 p-4 rounded-2xl border ${isMe ? 'border-indigo-500/60 bg-indigo-600/10' : 'border-slate-800/80 bg-[#0f0c1a]'} transition">
-                    <div class="w-9 h-9 rounded-xl ${rankClass} flex items-center justify-center font-black text-xs text-slate-950 shrink-0">${rank <= 3 ? '<i class="fa-solid fa-medal"></i>' : rank}</div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs font-bold text-white truncate">${escapeHtml(toTitleCase(r.user.fullname))} ${isMe ? '<span class="text-indigo-400">(You)</span>' : ''}</p>
-                        <p class="text-[10px] text-slate-500">${r.stats.attempted} quizzes • ${r.stats.accuracy}% accuracy</p>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <p class="text-sm font-black text-yellow-400">${r.stats.totalCorrect}</p>
-                        <p class="text-[9px] text-slate-500 uppercase tracking-wider">correct</p>
-                    </div>
-                </div>`;
-            }).join('');
-        }
+        
 
         /* Admin-only: wipes every student's quiz score history, which resets both
            the leaderboard rankings and each student's own progress graph — there is
            no separate "leaderboard score" store, it's derived live from quizScores. */
-        function clearLeaderboard() {
-            if (!currentUser || !isAdminUser(currentUser)) return;
-            const confirmMsg = currentLang === 'si'
-                ? "සියලුම සිසුන්ගේ Quiz ලකුණු ඉවත් කර Leaderboard එක clear කරන්නද? මෙයින් ඔවුන්ගේ Progress ප්‍රස්තාරයද reset වේ. මෙය ආපසු හැරවිය නොහැක."
-                : "Clear the leaderboard? This will erase every student's quiz score history (and reset their progress graphs too). This cannot be undone.";
-            if (!confirm(confirmMsg)) return;
-            users.forEach(u => {
-                if (!isAdminUser(u)) u.quizScores = {};
-            });
-            localStorage.setItem('moramaths_users', JSON.stringify(users));
-            cloudPush();
-            renderLeaderboard();
-            if (currentUser && !isAdminUser(currentUser) && typeof renderChart === 'function') renderChart();
-            showToast(currentLang === 'si' ? "Leaderboard එක clear කළා" : "Leaderboard cleared", 'success');
-        }
+        
 
-        function toggleLeaderboardView() {
-            const board = document.getElementById('leaderboard-section');
-            const showingBoard = board.classList.contains('hidden');
-            if (showingBoard) {
-                hideAllMainSections();
-                renderLeaderboard();
-                board.classList.remove('hidden');
-            } else {
-                board.classList.add('hidden');
-                showHomeSection();
-            }
-        }
+        
 
         function toggleScheduleView() {
             const scheduleSec = document.getElementById('schedule-section');
@@ -6431,35 +6219,11 @@ localStorage.setItem('mathlab_weeks27_en', JSON.stringify(weeks27En));
         /* ============ 16-LEVEL MATH GAME ============ */
         let gameState = null;
 
-        function getGameProgress() {
-            if (!currentUser) return { unlocked: 1, scores: {} };
-            if (!currentUser.gameProgress) currentUser.gameProgress = { unlocked: 1, scores: {} };
-            return currentUser.gameProgress;
-        }
+        
 
-        function saveGameProgress() {
-            if (!currentUser) return;
-            localStorage.setItem('moramaths_current_user', JSON.stringify(currentUser));
-            const userIdx = users.findIndex(u => u.username === currentUser.username);
-            if (userIdx !== -1) {
-                users[userIdx].gameProgress = currentUser.gameProgress;
-                localStorage.setItem('moramaths_users', JSON.stringify(users));
-                cloudPush();
-            }
-        }
+        
 
-        function toggleGameView() {
-            const gameSec = document.getElementById('game-section');
-            const showing = gameSec.classList.contains('hidden');
-            if (showing) {
-                hideAllMainSections();
-                backToGameLevels();
-                gameSec.classList.remove('hidden');
-            } else {
-                gameSec.classList.add('hidden');
-                showHomeSection();
-            }
-        }
+        
 
         /* ============ PAST PAPERS (year-by-year, publish-controlled) ============ */
         function togglePastPapersView() {
@@ -6904,175 +6668,23 @@ localStorage.setItem('mathlab_weeks27_en', JSON.stringify(weeks27En));
            of the page source and abused by anyone. Instead this matches the student's
            message against a small built-in knowledge base (app usage + O/L Maths basics)
            by keyword overlap — 100% free, works offline, nothing to leak. */
-        const chatbotKB = [
-            { keywords: ['quiz', 'test', 'ප්‍රශ්න', 'පරික්ෂණ', 'ටෙස්ට්', 'quiz eka', 'quiz karanne'],
-              answer: 'Quiz එකක් කරන්න: Dashboard එකේ Week card එකක් click කරලා, ඇතුළේ තියෙන lesson එකේ 🟢 Quiz button එක click කරන්න.' },
-            { keywords: ['lesson', 'පාඩම', 'video', 'lesson balanne', 'watch lesson'],
-              answer: 'Lesson එකක් බලන්න: Week card එකේ ඇතුළේ තියෙන lesson එකේ නම click කරන්න — interactive lesson viewer එක open වෙනවා.' },
-            { keywords: ['progress', 'chart', 'ප්‍රගතිය', 'ලකුණු', 'marks', 'score'],
-              answer: 'ඔයාගේ ලකුණු ප්‍රගතිය Dashboard එකේ Progress Graph එකේ පේනවා — ඒක හදන්නේ ඔයා දැනටමත් කරපු Quiz වල real ලකුණු වලින්.' },
-            { keywords: ['leaderboard', 'ranking', 'ලීඩර්බෝඩ්', 'rank', 'first place'],
-              answer: 'Leaderboard එක Sidebar එකේ 🏆 Leaderboard link එකෙන් බලන්න පුළුවන් — top scorers list වෙනවා.' },
-            { keywords: ['game', 'level', 'ක්‍රීඩාව', 'gaming hub', 'levels'],
-              answer: 'Level Game එකේ O/L Syllabus එකට match වෙන Level 16ක් තියෙනවා — Sidebar එකේ 🎮 Level Game එකෙන් යන්න. එක Level එකක් pass වුනාම ඊළඟ එක unlock වෙනවා.' },
-            { keywords: ['focus', 'timer', 'study music', 'පොමෝඩෝරෝ', 'concentration', 'study'],
-              answer: 'Focus Mode එකේ Pomodoro Timer එකකුත් (25/45/60 min), study music/ambient sounds එකකුත් තියෙනවා — Sidebar එකේ 🧠 Focus Mode.' },
-            { keywords: ['zoom', 'class', 'පන්තිය', 'live class', 'online class'],
-              answer: 'Live Zoom class එකට join වෙන්න Dashboard එකේ "සජීවී පන්තියට එකතු වන්න" button එක click කරන්න.' },
-            { keywords: ['password', 'reset password', 'මුරපදය', 'forgot password', 'login problem'],
-              answer: 'Password අමතක උනොත් Login screen එකේ "Forgot Password" click කරලා ඔයාගේ email එකට OTP එකක් ගන්න පුළුවන්.' },
-            { keywords: ['contact', 'admin', 'help', 'උදව්', 'teacher', 'sir', 'miss'],
-              answer: 'Admin ට කෙලින්ම message එකක් යවන්න Sidebar එකේ 📞 Contact Us වලට ගිහින් පණිවිඩයක් type කරන්න — Admin reply කරාම ඔයාට notification එකක් එනවා.' },
-            { keywords: ['past paper', 'පසුගිය ප්‍රශ්න පත්‍ර', 'model paper', 'exam paper'],
-              answer: 'Past Papers Sidebar එකේ 📄 Past Papers වලින් බලන්න පුළුවන්.' },
-            { keywords: ['pdf', 'download', 'බාගත', 'worksheet'],
-              answer: 'PDF එකක් download කරන්න lesson එකට යටින් තියෙන 📄 PDF button එක click කරන්න.' },
-            { keywords: ['pythagoras', 'පයිතගරස්'],
-              answer: 'පයිතගරස් ප්‍රමේයය: a² + b² = c² (c = කර්ණය). සෘජුකෝණී ත්‍රිකෝණයකට විතරයි අදාළ වෙන්නේ.' },
-            { keywords: ['circle area', 'වෘත්තයේ වර්ගඵලය', 'area of circle'],
-              answer: 'වෘත්තයක වර්ගඵලය = πr² (r = අරය). වට ප්‍රමාණය = 2πr.' },
-            { keywords: ['rectangle area', 'සෘජාස්‍රයේ වර්ගඵලය', 'area of rectangle'],
-              answer: 'සෘජාස්‍රයක වර්ගඵලය = දිග × පළල.' },
-            { keywords: ['percentage', 'ප්‍රතිශතය', '%'],
-              answer: 'ප්‍රතිශතය = (කොටස ÷ මුළු එකතුව) × 100' },
-            { keywords: ['simple interest', 'සරල පොලිය', 'interest formula'],
-              answer: 'සරල පොලී සූත්‍රය: I = PRT/100 (P=මුල් මුදල, R=පොලී අනුපාතය, T=කාලය)' },
-            { keywords: ['quadratic', 'ද්විඝාත සමීකරණය', 'quadratic formula'],
-              answer: 'ද්විඝාත සූත්‍රය: x = [-b ± √(b²-4ac)] / 2a' },
-            { keywords: ['sin cos tan', 'ත්‍රිකෝණමිතිය', 'trigonometry', 'sohcahtoa'],
-              answer: 'SOH-CAH-TOA මතක තියාගන්න: sin = ප්‍රතිමුඛ/කර්ණය, cos = යාබද/කර්ණය, tan = ප්‍රතිමුඛ/යාබද' },
-            { keywords: ['sets', 'කුලක', 'union intersection'],
-              answer: 'A∪B = A සහ B දෙකේම ඇති සියල්ල (Union). A∩B = A සහ B දෙකේම පොදු අවයව (Intersection).' },
-            { keywords: ['mean median mode', 'මධ්‍යනය', 'මධ්‍යස්ථය', 'බහුලකය', 'average'],
-              answer: 'Mean (මධ්‍යනය) = සියල්ල එකතු කර ගණන බෙදන්න. Median (මධ්‍යස්ථය) = අනුපිළිවෙලට තැබූ විට මැද අගය. Mode (බහුලකය) = වැඩිපුරම පුනරාවර්තනය වන අගය.' },
-            { keywords: ['probability', 'සම්භාවිතාව', 'chance'],
-              answer: 'සම්භාවිතාව = (අවශ්‍ය ප්‍රතිඵල ගණන) ÷ (හැකි සියලුම ප්‍රතිඵල ගණන)' },
-            { keywords: ['calculator', 'ගණකය', 'scientific calculator', 'calc'],
-              answer: 'Scientific Calculator එකක් මේ chat window එකේම තියෙනවා — උඩින් 🖩 icon එක click කරන්න!' },
-            { keywords: ['syllabus', 'chapters', 'පාඩම් මාලාව', 'වාරය', 'චැප්ටර්', 'topics list'],
-              answer: 'O/L Maths Syllabus එක වාර 3කට බෙදිලා: 1 වාරය — පරිමිතිය, වර්ගමූලය, භාග, ද්විපද ප්‍රකාශන, ත්‍රිකෝණ අංගසාම්පත, වර්ගඵලය, සාධක, ත්‍රිකෝණ I & II, ප්‍රතිලෝම සමානුපාත, දත්ත නිරූපණය, LCM. 2 වාරය — විජ්‍ය භාග, ප්‍රතිශතය, සමීකරණ, සමාන්තරාශ්‍රි I & II, ලඝුගණක I & II, ප්‍රස්ථාර. 3 වාරය — සමාන්තර ශ්‍රේණි, අසමානතා, සංඛ්‍යාත ව්‍යාප්තිය, නිර්මාණ, පෘෂ්ඨ වර්ගඵලය හා පරිමාව, සම්භාවිතාව, පරිමාණ රූප. විස්තර සඳහා Sidebar → Speed Revision 2026 බලන්න.' },
-            { keywords: ['perimeter', 'පරිමිතිය'],
-              answer: 'පරිමිතිය = හැඩයක සියලුම පැති දිග එකතුව. සෘජාස්‍රයක් සඳහා: 2×(දිග + පළල). වර්ගයක් සඳහා: 4 × පැත්තේ දිග.' },
-            { keywords: ['square root', 'වර්ගමූලය'],
-              answer: 'වර්ගමූලය (√) යනු තමන් සමඟම ගුණ කළ විට එම සංඛ්‍යාවම ලැබෙන අගයයි. උදා: √25 = 5, මොකද 5×5 = 25.' },
-            { keywords: ['fractions', 'භාග', 'භාග ගණිතය'],
-              answer: 'භාග එකතු/අඩු කරන්න: හරය සමාන කරගන්න. ගුණ කරන්න: ලවයෙන් ලවය, හරයෙන් හරය. බෙදන්න: දෙවන භාගය invert කරලා ගුණ කරන්න.' },
-            { keywords: ['congruent triangles', 'ත්‍රිකෝණ අංගසාම්පත', 'congruence'],
-              answer: 'ත්‍රිකෝණ දෙකක් අංගසම්පාත වන්නේ: SSS (පැති 3ම සමාන), SAS (පැති 2ක් + ඒවා අතර කෝණය), ASA (කෝණ 2ක් + ඒවා අතර පැත්ත), හෝ RHS (කර්ණය + පැත්තක්) සම වූ විටයි.' },
-            { keywords: ['factorization', 'සාධක', 'factorise', 'factoring'],
-              answer: 'සාධක වශයෙන් දැක්වීම: පොදු සාධකය පිටතට ගන්න (a b + a c = a(b+c)), හෝ වර්ග දෙකක වෙනස භාවිත කරන්න: a² - b² = (a+b)(a-b).' },
-            { keywords: ['inverse proportion', 'ප්‍රතිලෝම සමානුපාත'],
-              answer: 'ප්‍රතිලෝම සමානුපාතයේදී x වැඩි වෙනකොට y අඩු වෙනවා, එහෙත් x × y = නියතයක් (constant) විදිහට රැඳේ.' },
-            { keywords: ['lcm', 'බහුලම පොදු ගුණාකාරය', 'lowest common multiple'],
-              answer: 'විජ්‍ය ප්‍රකාශනවල LCM (බහුලම පොදු ගුණාකාරය) හොයන්නේ එක් එක් ප්‍රකාශනය සාධක වශයෙන් දක්වලා, පොදු සහ අනිකුත් සියලුම සාධක එකට ගුණ කරලා.' },
-            { keywords: ['algebraic fractions', 'විජ්‍ය භාග'],
-              answer: 'විජ්‍ය භාග සරල කරන්න: ලවයයි හරයයි දෙකම සාධක වශයෙන් දක්වලා පොදු සාධක කපාගන්න.' },
-            { keywords: ['equations', 'සමීකරණ', 'solve for x'],
-              answer: 'සමීකරණයක් විසඳන්න: දෙපැත්තටම එකම දෙය කරන්න (එකතු/අඩු/ගුණ/බෙදන්න) x හුදකලා වෙනකම්.' },
-            { keywords: ['parallel lines', 'සමාන්තරාශ්‍රි', 'alternate angles', 'corresponding angles'],
-              answer: 'සමාන්තර රේඛා 2ක් transversal එකකින් කැපුනාම: Alternate angles සමාන වේ, Corresponding angles සමාන වේ, Co-interior angles එකතුව 180° වේ.' },
-            { keywords: ['logarithm', 'ලඝුගණක', 'log rules'],
-              answer: 'ලඝුගණක නීති: log(a×b) = log a + log b, log(a÷b) = log a − log b, log(aⁿ) = n×log a.' },
-            { keywords: ['arithmetic progression', 'සමාන්තර ශ්‍රේණි', 'ap formula', 'nth term'],
-              answer: 'සමාන්තර ශ්‍රේණියේ nවන පදය: a + (n-1)d. පළමු n පද වල එකතුව: (n/2)×[2a + (n-1)d]. (a=පළමු පදය, d=පොදු වෙනස)' },
-            { keywords: ['inequalities', 'අසමානතා'],
-              answer: 'අසමානතාවක් සෘණ සංඛ්‍යාවකින් ගුණ/බෙදන විට, අසමානතා ලකුණ දිශාව මාරු වෙනවා (< බවට > වගේ).' },
-            { keywords: ['frequency distribution', 'සංඛ්‍යාත ව්‍යාප්තිය', 'grouped mean'],
-              answer: 'සංඛ්‍යාත ව්‍යාප්තියක Mean = Σ(f×x) ÷ Σf (f=සංඛ්‍යාතය, x=class මධ්‍ය අගය).' },
-            { keywords: ['construction', 'නිර්මාණ', 'compass construction'],
-              answer: 'නිර්මාණ (Constructions) සඳහා compass එකයි, ruler එකයි විතරයි use කරන්නේ — protractor එකෙන් කෝණ මැනීම වළක්වන්න. Lesson viewer එකේ step-by-step diagram බලන්න.' },
-            { keywords: ['surface area', 'volume', 'පෘෂ්ඨ වර්ගඵලය', 'පරිමාව', 'cylinder', 'cuboid'],
-              answer: 'ඝනකයක පරිමාව = පැත්ත³. Cuboid එකක පරිමාව = දිග×පළල×උස. Cylinder එකක පරිමාව = πr²h, පෘෂ්ඨ වර්ගඵලය = 2πr(r+h).' },
-            { keywords: ['scale drawing', 'පරිමාණ රූප', 'scale ratio'],
-              answer: 'පරිමාණ රූපයක Scale = රූපයේ මිනුම : සැබෑ මිනුම. උදා: 1:100 කියන්නේ රූපයේ 1cm එක සැබෑව 100cm (1m) කියලා.' },
-            { keywords: ['algebraic expressions', 'ද්විපද ප්‍රකාශන', 'binomial', 'expand brackets'],
-              answer: 'ද්විපද ප්‍රකාශන (Binomial Expansion): (a+b)² = a² + 2ab + b². (a-b)² = a² - 2ab + b². (a+b)(a-b) = a² - b² (Difference of Two Squares).' },
-            { keywords: ['area', 'වර්ගඵලය', 'area of triangle', 'area of parallelogram'],
-              answer: 'වර්ගඵල සූත්‍ර: සෘජාස්‍රය = දිග×පළල. ත්‍රිකෝණය = ½×පාදය×උස. සමාන්තරාස්‍රය = පාදය×උස. Trapezium = ½×(සමාන්තර පාද දෙකේ එකතුව)×උස.' },
-            { keywords: ['triangle angles', 'ත්‍රිකෝණ i', 'ත්‍රිකෝණ ii', 'angle sum triangle', 'exterior angle', 'isosceles triangle'],
-              answer: 'ත්‍රිකෝණයක අභ්‍යන්තර කෝණ 3ේ එකතුව සෑම විටම 180°. Isosceles ත්‍රිකෝණයක පාද 2ක් සමාන නම් ඒවාට විරුද්ධ කෝණත් සමාන වේ. Exterior Angle = ඉවත් වූ දෙපැත්තේ interior කෝණ 2ක එකතුව.' },
-            { keywords: ['data representation', 'දත්ත නිරූපණය', 'bar chart', 'pictograph', 'pie chart'],
-              answer: 'දත්ත නිරූපණය කරන්නේ: Pictograph (සංකේත වලින්), Bar Chart (දිග කූරු වලින්), Pie Chart (කවයක කොටස් වලින්), හෝ Frequency Table (සංඛ්‍යාත වගුවකින්).' },
-            { keywords: ['graphs', 'ප්‍රස්ථාර', 'linear graph', 'straight line graph', 'gradient'],
-              answer: 'රේඛීය ප්‍රස්ථාරයක සමීකරණය: y = mx + c (m = ශ්‍රේණිය/gradient, c = y-අක්ෂය කපන ලක්ෂ්‍යය). ශ්‍රේණිය m = (y₂-y₁) ÷ (x₂-x₁).' },
-            { keywords: ['formulae', 'සූත්‍ර', 'change of subject', 'rearranging formula', 'subject of formula'],
-              answer: 'සූත්‍රයක විෂය මාරු කිරීම (Change of Subject): සමීකරණයක් විසඳන ආකාරයටම, දෙපැත්තටම එකම ක්‍රියාව කරන්න, අවශ්‍ය අකුර හුදකලා වෙනකම්.' },
-            { keywords: ['locus', 'ස්ථානීය ජ්‍යාමිතිය', 'path of point'],
-              answer: 'Locus (ස්ථානීය රේඛාව) කියන්නේ දී ඇති කොන්දේසියක් සපුරාලන ලක්ෂ්‍ය සියල්ලේ පථයයි. උදා: ලක්ෂ්‍ය 2ක සිට සමාන දුරින් ඇති ලක්ෂ්‍ය පථය = ඒ ලක්ෂ්‍ය දෙක ම ෙකලින් රේඛාවේ perpendicular bisector එක.' },
-            { keywords: ['circle angles', 'වෘත්තාකාර කෝණ', 'angle in semicircle', 'cyclic quadrilateral', 'angle at center'],
-              answer: 'වෘත්ත කෝණ නීති: වෘත්ත මධ්‍යයේ කෝණය = පරිධියේ කෝණයට දෙගුණයකි. අර්ධවෘත්තයක කෝණය සෑම විටම 90°. Cyclic Quadrilateral එකක විරුද්ධ කෝණවල එකතුව 180°.' }
-        ];
+        
 
-        const chatbotSuggestionChips = [
-            { label: 'Quiz කරන්නෙ කොහොමද?', text: 'quiz කරන්නෙ කොහොමද' },
-            { label: 'Pythagoras Theorem', text: 'pythagoras' },
-            { label: 'Admin ට කතා කරන්නෙ කොහොමද?', text: 'admin ට කතා කරන්නෙ කොහොමද' },
-            { label: 'Focus Mode එක', text: 'focus mode' }
-        ];
+        
 
-        let chatbotOpened = false;
+        
 
-        function toggleChatbot() {
-            const panel = document.getElementById('chatbot-panel');
-            const icon = document.getElementById('chatbot-launcher-icon');
-            const opening = panel.classList.contains('hidden');
-            panel.classList.toggle('hidden');
-            icon.className = opening ? 'fa-solid fa-xmark' : 'fa-solid fa-comment-dots';
-            if (opening && !chatbotOpened) {
-                chatbotOpened = true;
-                appendChatbotMessage(currentLang === 'si'
-                    ? "ආයුබෝවන්! මම LabBot 🤖 — App එක use කරන විදිහ ගැනත්, O/L Maths formula ගැනත් අහන්න. (මම simple keyword-based bot කෙනෙක් — සංකීර්ණ ප්‍රශ්නවලට Admin ගෙන් අහන්න.)"
-                    : "Hi! I'm LabBot 🤖 — ask me about using the app, or basic O/L Maths formulas. (I'm a simple keyword bot — for anything complex, message the Admin!)",
-                    'bot');
-                renderChatbotSuggestions();
-            }
-            if (opening) document.getElementById('chatbot-input').focus();
-        }
+        
 
-        function renderChatbotSuggestions() {
-            const wrap = document.getElementById('chatbot-suggestions');
-            if (!wrap) return;
-            wrap.innerHTML = chatbotSuggestionChips.map(c =>
-                `<button onclick="askChatbotSuggestion('${escapeHtml(c.text)}')" class="bg-[#0f0c1a] hover:bg-indigo-600/20 border border-slate-800 hover:border-indigo-500/40 text-[10px] text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg transition cursor-pointer">${escapeHtml(c.label)}</button>`
-            ).join('');
-        }
+        
 
-        function askChatbotSuggestion(text) {
-            sendChatbotMessage();
-        }
+        
 
-        function appendChatbotMessage(text, from) {
-            const wrap = document.getElementById('chatbot-messages');
-            const bubble = document.createElement('div');
-            bubble.className = `flex ${from === 'bot' ? 'justify-start' : 'justify-end'}`;
-            bubble.innerHTML = `<div class="max-w-[85%] ${from === 'bot' ? 'bg-indigo-600/20 border border-indigo-500/30 text-indigo-100' : 'bg-slate-800 border border-slate-700 text-slate-100'} rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">${escapeHtml(text)}</div>`;
-            wrap.appendChild(bubble);
-            wrap.scrollTop = wrap.scrollHeight;
-        }
+        
 
-        function matchChatbotAnswer(input) {
-            const lower = input.toLowerCase();
-            let best = null, bestScore = 0;
-            chatbotKB.forEach(entry => {
-                let score = 0;
-                entry.keywords.forEach(kw => { if (lower.includes(kw.toLowerCase())) score++; });
-                if (score > bestScore) { bestScore = score; best = entry; }
-            });
-            if (best) return best.answer;
-            return currentLang === 'si'
-                ? "සමාවෙන්න, ඒකට මට උත්තර දෙන්න බැහැ 🙏 — Sidebar එකේ 📞 Contact Us හරහා Admin ගෙන් අහන්න."
-                : "Sorry, I can't answer that one 🙏 — try asking the Admin via Contact Us in the sidebar.";
-        }
+        
 
-        function sendChatbotMessage() {
-            const input = document.getElementById('chatbot-input');
-            const text = input.value.trim();
-            if (!text) return;
-            appendChatbotMessage(text, 'user');
-            input.value = '';
-            const answer = matchChatbotAnswer(text);
-            setTimeout(() => appendChatbotMessage(answer, 'bot'), 350);
-        }
+        
 
         // Returns whichever level/game is currently active — a normal syllabus
         // level (from mathGameLevels) or the standalone Bonus Challenge game.
@@ -7102,179 +6714,25 @@ localStorage.setItem('mathlab_weeks27_en', JSON.stringify(weeks27En));
             renderGameQuestion();
         }
 
-        function renderGameLevels() {
-            const grid = document.getElementById('game-levels-grid');
-            if (!grid) return;
-            const progress = getGameProgress();
-            grid.innerHTML = mathGameLevels.map((lvl, idx) => {
-                const levelNum = idx + 1;
-                const locked = levelNum > progress.unlocked;
-                const score = progress.scores[levelNum];
-                const title = currentLang === 'si' ? lvl.titleSi : lvl.titleEn;
-                return `
-                <div onclick="${locked ? '' : `startGameLevel(${idx})`}" class="relative ${locked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-indigo-500/60 hover:-translate-y-0.5'} bg-[#0f0c1a] border border-slate-800 rounded-2xl p-4 transition space-y-2">
-                    <div class="w-9 h-9 rounded-xl ${locked ? 'bg-slate-800' : 'bg-indigo-600/30 border border-indigo-500/40'} flex items-center justify-center text-sm ${locked ? 'text-slate-500' : 'text-yellow-300'}">
-                        <i class="fa-solid ${locked ? 'fa-lock' : lvl.icon}"></i>
-                    </div>
-                    <p class="text-[11px] font-extrabold text-white leading-tight">Level ${levelNum}</p>
-                    <p class="text-[10px] text-slate-400 leading-tight truncate">${title}</p>
-                    ${score ? `<p class="text-[9px] font-bold ${score.correct === score.total ? 'text-emerald-400' : 'text-indigo-300'}">${score.correct}/${score.total} <i class="fa-solid fa-check"></i></p>` : ''}
-                </div>`;
-            }).join('');
-        }
+        
 
-        function startGameLevel(idx) {
-            const lvl = mathGameLevels[idx];
-            if (!lvl) return;
-            gameState = { levelIdx: idx, qIdx: 0, correct: 0, answered: false };
-            renderGameQuestion();
-        }
+        
 
-        function renderGameQuestion() {
-            const lvl = getActiveLevel();
-            const q = lvl.questions[gameState.qIdx];
-            gameState.answered = false;
-            const t = translations[currentLang];
-            const optsWrap = document.getElementById('game-options');
+        function renderGameQuestion() {}
 
-            if (lvl.type === 'numeric') {
-                document.getElementById('game-question-text').innerText = currentLang === 'si'
-                    ? 'ප්‍රශ්නාර්ථ ලකුණ ( ? ) වෙනුවට එන නිවැරදි සංඛ්‍යාව සොයන්න:'
-                    : 'Find the number that replaces the question mark ( ? ):';
-                optsWrap.innerHTML = `
-                    <div class="bg-[#0f0c1a] border-2 border-dashed border-indigo-500/60 text-rose-300 text-xl sm:text-2xl font-black tracking-widest text-center py-5 rounded-2xl">${q.q}</div>
-                    <div class="flex gap-2.5 mt-3">
-                        <input type="number" id="game-numeric-input" placeholder="${currentLang === 'si' ? 'පිළිතුර' : 'Answer'}" class="flex-1 bg-[#0f0c1a] border border-slate-800 focus:border-indigo-500 outline-none rounded-xl px-4 py-3 text-sm text-white text-center" onkeypress="if(event.key==='Enter') submitNumericGameAnswer();">
-                        <button onclick="submitNumericGameAnswer()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold px-5 rounded-xl transition shadow-xl cursor-pointer">${currentLang === 'si' ? 'පරීක්ෂා කරන්න' : 'Check'}</button>
-                    </div>
-                    <p id="game-numeric-hint" class="text-[10px] text-slate-500 mt-2 min-h-[14px]"></p>
-                `;
-                setTimeout(() => { const el = document.getElementById('game-numeric-input'); if (el) el.focus(); }, 50);
-                return;
-            }
+        function submitNumericGameAnswer() {}
 
-            optsWrap.innerHTML = q.options.map((opt, oi) => `
-                <div onclick="selectGameAnswer(${oi})" id="game-opt-${oi}" class="quiz-option cursor-pointer bg-[#0f0c1a] border border-slate-800 px-4 py-3 rounded-xl text-xs sm:text-sm text-slate-200">${opt}</div>
-            `).join('');
-        }
+        function selectGameAnswer(oi) {}
 
-        function submitNumericGameAnswer() {
-            if (!gameState || gameState.answered) return;
-            const lvl = getActiveLevel();
-            const q = lvl.questions[gameState.qIdx];
-            const input = document.getElementById('game-numeric-input');
-            const val = parseInt(input.value, 10);
-            const hintEl = document.getElementById('game-numeric-hint');
-            if (isNaN(val)) {
-                hintEl.textContent = currentLang === 'si' ? 'කරුණාකර පිළිතුරක් ඇතුළත් කරන්න!' : 'Please enter an answer!';
-                hintEl.className = 'text-[10px] mt-2 min-h-[14px] text-rose-400 font-bold';
-                return;
-            }
-            gameState.answered = true;
-            input.disabled = true;
-            const correct = val === q.ans;
-            input.className = input.className.replace('border-slate-800', correct ? 'border-emerald-500' : 'border-rose-500');
-            if (correct) gameState.correct++;
-            hintEl.textContent = (correct ? (currentLang === 'si' ? 'නිවැරදියි! ' : 'Correct! ') : (currentLang === 'si' ? `වැරදියි — නිවැරදි පිළිතුර: ${q.ans}. ` : `Incorrect — correct answer: ${q.ans}. `)) + q.hint;
-            hintEl.className = 'text-[10px] mt-2 min-h-[14px] font-bold ' + (correct ? 'text-emerald-400' : 'text-rose-400');
-            const isLast = gameState.qIdx === lvl.questions.length - 1;
-            document.getElementById('game-next-btn').innerText = isLast
-                ? (currentLang === 'si' ? 'ප්‍රතිඵලය බලන්න →' : 'View Result →')
-                : (currentLang === 'si' ? 'ඊළඟ ප්‍රශ්නය →' : 'Next Question →');
-        }
+        
 
-        function selectGameAnswer(oi) {
-            if (!gameState || gameState.answered) return;
-            gameState.answered = true;
-            const lvl = getActiveLevel();
-            const q = lvl.questions[gameState.qIdx];
-            const opts = document.getElementById('game-options').children;
-            [...opts].forEach((el, idx) => {
-                if (idx === q.correct) el.classList.add('correct-answer');
-                else if (idx === oi) el.classList.add('wrong-answer');
-            });
-            if (oi === q.correct) gameState.correct++;
-            const isLast = gameState.qIdx === lvl.questions.length - 1;
-            document.getElementById('game-next-btn').innerText = isLast
-                ? (currentLang === 'si' ? 'ප්‍රතිඵලය බලන්න →' : 'View Result →')
-                : (currentLang === 'si' ? 'ඊළඟ ප්‍රශ්නය →' : 'Next Question →');
-        }
+        
 
-        function nextGameQuestion() {
-            const lvl = getActiveLevel();
-            if (gameState.qIdx < lvl.questions.length - 1) {
-                gameState.qIdx++;
-                renderGameQuestion();
-            } else {
-                finishGameLevel();
-            }
-        }
+        
 
-        function finishGameLevel() {
-            const lvl = getActiveLevel();
-            const total = lvl.questions.length;
-            const correct = gameState.correct;
-            const passed = correct >= Math.ceil(total * 0.6);
-            const icon = document.getElementById('game-result-icon');
-            const title = document.getElementById('game-result-title');
-            const scoreP = document.getElementById('game-result-score');
-            const nextBtn = document.getElementById('game-next-level-btn');
-            if (passed) {
-                icon.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400';
-                icon.innerHTML = '<i class="fa-solid fa-trophy"></i>';
-                title.innerText = currentLang === 'si' ? 'සුභ පැතුම්! මට්ටම සමත් විය' : 'Congratulations! Level Passed';
-            } else {
-                icon.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400';
-                icon.innerHTML = '<i class="fa-solid fa-rotate-left"></i>';
-                title.innerText = currentLang === 'si' ? 'තව ටිකක් උත්සාහ කරන්න!' : 'Try Again!';
-            }
-            scoreP.innerText = `${correct} / ${total} ${currentLang === 'si' ? 'නිවැරදියි' : 'correct'}`;
+        
 
-            if (gameState.bonus) {
-                // Bonus Challenge is a standalone game — just keep a best-score record,
-                // no unlock chain and no "next level" (there's only the one challenge).
-                const prevBest = getBonusBestScore();
-                if (!prevBest || correct > prevBest.correct) {
-                    localStorage.setItem('moramaths_bonus_best', JSON.stringify({ correct, total }));
-                }
-                nextBtn.classList.add('hidden');
-            } else {
-                if (currentUser) {
-                    const progress = getGameProgress();
-                    const levelNum = gameState.levelIdx + 1;
-                    const prevScore = progress.scores[levelNum];
-                    if (!prevScore || correct > prevScore.correct) {
-                        progress.scores[levelNum] = { correct, total };
-                    }
-                    if (passed && progress.unlocked < levelNum + 1) {
-                        progress.unlocked = Math.min(levelNum + 1, mathGameLevels.length);
-                    }
-                    saveGameProgress();
-                }
-                const hasNext = gameState.levelIdx < mathGameLevels.length - 1;
-                nextBtn.classList.toggle('hidden', !(passed && hasNext));
-            }
-            showToast(`${correct}/${total} — ${passed ? (currentLang === 'si' ? 'සමත්!' : 'Passed!') : (currentLang === 'si' ? 'නැවත උත්සාහ කරන්න' : 'Keep trying')}`, passed ? 'success' : 'info');
-        }
-
-        function retryGameLevel() {
-            if (!gameState) return;
-            if (gameState.bonus) startBonusChallenge();
-            else startGameLevel(gameState.levelIdx);
-        }
-
-        function goToNextGameLevel() {
-            if (!gameState || gameState.bonus) return;
-            const nextIdx = gameState.levelIdx + 1;
-            if (nextIdx < mathGameLevels.length) startGameLevel(nextIdx);
-        }
-
-        function backToGameLevels() {
-            const bonusCard = document.getElementById('bonus-challenge-card');
-            if (bonusCard) bonusCard.classList.remove('hidden');
-            renderGameLevels();
-            renderBonusChallengeCard();
-        }
+        
 
         /* ============ QUIZ TAKING ============ */
         function findLesson(lessonId) {
@@ -8362,7 +7820,8 @@ weeksData = pickWeeks();
     if([x.url,x.pdf].some(function(u){return u&&!/^https?:\/\//.test(u);})){showToast('Links must start with https://','error');return;}
     var all=videos(), at=all.findIndex(function(v){return v.id===x.id;}); if(at<0) all.push(x); else all[at]=x;
     if(!editing&&all.filter(function(v){return !v.meta&&v.cls===x.cls&&v.month===x.month;}).length>6&&!confirm('This month already has 6 lessons. Add one more?')) return;
-    reset(); setVideos(all); showToast('Lesson saved','success');};
+    var isNew=!editing; reset(); setVideos(all); showToast('Lesson saved','success');
+    var mt=all.find(function(v){return v.meta&&v.cls===x.cls&&v.month===x.month;}); if(isNew&&(!mt||mt.on)) pushNotification('නව පාඩමක් / New lesson: '+CLS[x.cls]+', '+x.title);};
   document.querySelectorAll('.ln-up input').forEach(function(f){f.onchange=function(){if(!f.files[0])return; var b=$('ca-add'); b.disabled=true; showToast('Uploading...','success');
     uploadFileToR2(f.files[0],'class-lessons').then(function(r){$(f.dataset.to).value=r.url||r; showToast('Uploaded','success');}).catch(function(e){showToast(e.message,'error');}).finally(function(){b.disabled=false; f.value='';});};});
   pick('8-si');
@@ -8639,6 +8098,48 @@ $('mn-on').onclick=function(){
   if(!hasSyncedFromCloud) showToast('Saved on this device only. Check the connection and try again.','error'); else showToast(on?'Month activated':'Month hidden from students','success');
   drawClassAdmin();
 };
+})();
+</script>
+<style>
+#fx-glow{position:fixed;left:0;top:0;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;pointer-events:none;z-index:30;background:radial-gradient(circle,#6366f12e,#6366f100 68%);opacity:0;transition:opacity .25s}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.cs-card,#sv-row button{transition:transform .18s,box-shadow .18s}
+.cs-card:hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);box-shadow:0 14px 32px #1e293b26}
+#sv-row button:hover{transform:translateY(-5px)}
+}
+</style>
+<script>
+(function(){
+if(!matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) return;
+var glow=document.createElement('div'); glow.id='fx-glow'; glow.setAttribute('aria-hidden','true'); document.body.appendChild(glow);
+var x=0,y=0,el=null,busy=false;
+function frame(){
+  busy=false;
+  var student=document.getElementById('student-dashboard'), show=student&&student.offsetParent!==null;
+  glow.style.opacity=show?1:0; glow.style.transform='translate('+x+'px,'+y+'px)';
+  var c=el&&el.closest&&el.closest('.cs-card');
+  if(c){var r=c.getBoundingClientRect(); c.style.setProperty('--ry',((x-r.left)/r.width-.5)*8+'deg'); c.style.setProperty('--rx',(.5-(y-r.top)/r.height)*8+'deg');}
+}
+addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;el=e.target; if(!busy){busy=true;requestAnimationFrame(frame);}},{passive:true});
+document.documentElement.addEventListener('pointerleave',function(){glow.style.opacity=0;});
+})();
+</script>
+<nav id="mbar" aria-label="Main" hidden><button data-go="home"><i class="fa-solid fa-house"></i>Home</button><button data-go="class-store"><i class="fa-solid fa-chalkboard"></i>Classes</button><button data-go="study-videos"><i class="fa-solid fa-film"></i>Videos</button><button data-go="pastpapers"><i class="fa-solid fa-file-lines"></i>Papers</button><button data-go="contact"><i class="fa-solid fa-comments"></i>Messages</button></nav>
+<style>
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;background:#fff;border-top:1px solid #e2e5ef;padding-bottom:env(safe-area-inset-bottom)}
+#mbar[hidden]{display:none}#mbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:.55rem 0;font-size:.68rem;font-weight:700;color:#475569}
+#mbar i{font-size:1.1rem}
+@media (min-width:768px){#mbar{display:none}}
+@media (max-width:767px){body.has-mbar{padding-bottom:4.5rem}body.has-mbar main{padding-bottom:5rem}}
+</style>
+<script>
+(function(){
+var bar=document.getElementById('mbar');
+function sync(){var on=!!(typeof currentUser!=='undefined'&&currentUser&&!isAdminUser(currentUser)); bar.hidden=!on; document.body.classList.toggle('has-mbar',on);}
+setInterval(sync,800);
+bar.onclick=function(e){var b=e.target.closest('button'); if(!b)return; var g=b.dataset.go; showHomeSection();
+  if(g==='pastpapers'||g==='contact') sidebarAction(g);
+  else if(g!=='home') document.getElementById(g).scrollIntoView({behavior:'smooth'});};
 })();
 </script>
 </body>
