@@ -1572,6 +1572,15 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
 </style>
 </head>
 <body class="bg-[#0b0914] text-slate-100 font-sans h-full flex flex-col justify-between selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
+<div id="cloud-sync-overlay" role="status" aria-label="Loading MathLab"><style>
+#cloud-sync-overlay{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0d0d0f}
+#cloud-sync-overlay img{width:128px;height:128px;border-radius:30px}
+#cloud-sync-overlay b{width:180px;height:5px;border-radius:9px;background:#ffffff1f;overflow:hidden}
+#cloud-sync-overlay b::after{content:'';display:block;width:40%;height:100%;border-radius:9px;background:#ffc400;animation:ld 1.1s ease-in-out infinite alternate}
+@keyframes ld{to{transform:translateX(150%)}}
+</style><img src="icon-192.png" alt="MathLab"><b></b></div>
+<script>setTimeout(function(){var e=document.getElementById('cloud-sync-overlay');if(e)e.remove();},30000)</script>
+
 
     <!-- MATRIX MATH RAIN BACKGROUND (shown on the login/register screen) -->
     <canvas id="matrix-canvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-0 transition-opacity duration-700"></canvas>
@@ -2969,10 +2978,14 @@ Answer: B</pre>
                 users = currentUser ? sanitizeUsersArray(data.users, currentUser.username, isAdminUser(currentUser)) : data.users;
                 localStorage.setItem('moramaths_users', JSON.stringify(users));
             }
-            if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
+            if (data.weeks27Si || data.weeks27En) {
+weeks27Si = data.weeks27Si || weeks27Si; weeks27En = data.weeks27En || weeks27En;
+weeksData = pickWeeks(); saveWeeksData();
+}
+if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
                 weeksDataSi = data.weeksDataSi || data.weeksData || weeksDataSi; // legacy docs stored the Sinhala track as weeksData
                 weeksDataEn = data.weeksDataEn || weeksDataEn;
-                weeksData = activeMedium === 'en' ? weeksDataEn : weeksDataSi;
+                weeksData = pickWeeks();
                 saveWeeksData();
             }
             if (data.zoomData) { zoomData = data.zoomData; localStorage.setItem('moramaths_zoom', JSON.stringify(zoomData)); }
@@ -3079,7 +3092,7 @@ Answer: B</pre>
                 });
             }
             const payload = stripUndefinedDeep({
-                users: usersToPush, weeksDataSi, weeksDataEn, zoomData, notifications, siteAssets, progressGraphConfig, goalsData,
+                users: usersToPush, weeksDataSi, weeksDataEn, weeks27Si, weeks27En, zoomData, notifications, siteAssets, progressGraphConfig, goalsData,
                 pastPapersData, contactData, studentMessages, songPlaylists, nextStudentIdSeq, shortVideos, classVideos: JSON.parse(localStorage.getItem('mathlab_class_videos') || '[]'),
                 updatedAt: Date.now()
             });
@@ -3236,7 +3249,7 @@ Answer: B</pre>
             const footerTag = document.getElementById('footer-version-tag');
             if (footerTag) footerTag.textContent = '· v' + APP_VERSION;
             initFirebaseSync();
-            if (!cloudDocRef) { initApp(); return; }
+            if (!cloudDocRef) { hideSyncOverlay(); initApp(); return; }
 
             let started = false;
             const startOnce = (fromCloud) => {
@@ -4543,9 +4556,16 @@ Answer: B</pre>
             isLocked: i !== 0,
             lessons: []
         }));
-        let activeMedium = 'si';
-        let weeksData = weeksDataSi;
+        const blank27 = () => Array.from({length:16},(_,i)=>({week:i+1,title:`Week ${i+1} Revision`,thumbnail:'',recordedVideo:'',isLocked:i!==0,lessons:[]}));
+let weeks27Si = JSON.parse(localStorage.getItem('mathlab_weeks27_si')) || blank27();
+let weeks27En = JSON.parse(localStorage.getItem('mathlab_weeks27_en')) || blank27();
+let activeYear = localStorage.getItem('mathlab_rev_year') === '2027' ? '2027' : '2026';
+let activeMedium = 'si';
+function pickWeeks(){ return activeYear==='2027' ? (activeMedium==='en'?weeks27En:weeks27Si) : (activeMedium==='en'?weeksDataEn:weeksDataSi); }
+let weeksData = pickWeeks();
         function saveWeeksData() {
+localStorage.setItem('mathlab_weeks27_si', JSON.stringify(weeks27Si));
+localStorage.setItem('mathlab_weeks27_en', JSON.stringify(weeks27En));
             localStorage.setItem('moramaths_weeks_si', JSON.stringify(weeksDataSi));
             localStorage.setItem('moramaths_weeks_en', JSON.stringify(weeksDataEn));
             localStorage.setItem('moramaths_weeks', JSON.stringify(weeksDataSi)); // legacy key, kept in sync for older code paths
@@ -4553,7 +4573,7 @@ Answer: B</pre>
         // Switches which track weeksData points to, and re-renders whatever is on screen.
         function setActiveMedium(which) {
             activeMedium = which === 'en' ? 'en' : 'si';
-            weeksData = activeMedium === 'en' ? weeksDataEn : weeksDataSi;
+            weeksData = pickWeeks();
             if (typeof renderWeeksGrid === 'function') renderWeeksGrid();
             if (typeof renderAdminWeeksManager === 'function') renderAdminWeeksManager();
             if (typeof populateAdminWeekSelect === 'function') populateAdminWeekSelect();
@@ -4591,7 +4611,7 @@ Answer: B</pre>
 
         function ensureDataIntegrity() {
             // Backfill lesson ids / quiz arrays for data saved by older versions of the app.
-            [weeksDataSi, weeksDataEn].forEach(track => track.forEach(w => {
+            [weeksDataSi, weeksDataEn, weeks27Si, weeks27En].forEach(track => track.forEach(w => {
                 if (w.thumbnail === undefined) w.thumbnail = '';
                 w.lessons.forEach(l => {
                     if (!l.id) l.id = uid();
@@ -4766,7 +4786,7 @@ Answer: B</pre>
 
         function initApp() {
             activeMedium = (currentUser && !isAdminUser(currentUser) && currentUser.medium === 'en') ? 'en' : 'si';
-            weeksData = activeMedium === 'en' ? weeksDataEn : weeksDataSi;
+            weeksData = pickWeeks();
             if (typeof updateMediumToggleUI === 'function') updateMediumToggleUI();
             applyBrandLogo();
             ensureDataIntegrity();
@@ -6002,6 +6022,17 @@ Answer: B</pre>
         }
 
         /* ============ NOTIFICATIONS ============ */
+        // Announcements expire 7 days after they are sent.
+        const NOTIF_TTL = 7 * 24 * 60 * 60 * 1000;
+        function purgeOldNotifications() {
+            const fresh = notifications.filter(n => Date.now() - n.date < NOTIF_TTL);
+            if (fresh.length === notifications.length) return;
+            notifications = fresh;
+            localStorage.setItem('moramaths_notifications', JSON.stringify(notifications));
+            if (hasSyncedFromCloud && currentUser && isAdminUser(currentUser)) cloudPush();
+        }
+        setInterval(() => { purgeOldNotifications(); renderNotifBell(); }, 60 * 60 * 1000);
+
         function pushNotification(text) {
             notifications.unshift({ id: uid(), text, date: Date.now() });
             notifications = notifications.slice(0, 30);
@@ -6024,6 +6055,7 @@ Answer: B</pre>
            from here — deleting removes it for every student too, since notifications
            are shared/global data (synced via cloudPush like everything else). */
         function renderAdminNotifManageList() {
+            purgeOldNotifications();
             const list = document.getElementById('admin-notif-manage-list');
             const empty = document.getElementById('admin-notif-manage-empty');
             if (!list) return;
@@ -6084,6 +6116,7 @@ Answer: B</pre>
         }
 
         function renderNotifBell() {
+            purgeOldNotifications();
             const badge = document.getElementById('notif-badge');
             const list = document.getElementById('notif-list');
             if (!list) return;
@@ -8072,7 +8105,7 @@ Answer: B</pre>
         function exportSiteData() {
             const backup = {
                 exportedAt: new Date().toISOString(),
-                users, weeksDataSi, weeksDataEn, zoomData, notifications, siteAssets, progressGraphConfig
+                users, weeksDataSi, weeksDataEn, weeks27Si, weeks27En, zoomData, notifications, siteAssets, progressGraphConfig
             };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -8098,7 +8131,8 @@ Answer: B</pre>
                     users = data.users;
                     weeksDataSi = data.weeksDataSi || data.weeksData; // older backups only had one (Sinhala) track
                     weeksDataEn = data.weeksDataEn || weeksDataEn;
-                    weeksData = activeMedium === 'en' ? weeksDataEn : weeksDataSi;
+                    weeks27Si = data.weeks27Si || weeks27Si; weeks27En = data.weeks27En || weeks27En;
+weeksData = pickWeeks();
                     zoomData = data.zoomData || zoomData;
                     notifications = data.notifications || notifications;
                     siteAssets = data.siteAssets || siteAssets;
@@ -8289,6 +8323,52 @@ Answer: B</pre>
   $('ca-student').onchange=drawClassAdmin;
   $('ca-videos').onclick=function(e){var id=e.target.dataset.del; if(id) setVideos(videos().filter(function(v){return v.id!==id;}));};
   $('ca-access').onclick=function(e){var r=e.target.dataset.rm; if(r){var x=r.split('|'); setAccess(x[0],x[1],false);}};
+})();
+</script>
+<style>
+.cs-banner{border-bottom:0!important}
+.cs-banner.g8{background:linear-gradient(135deg,#047857,#10b981)!important}
+.cs-banner.g10{background:linear-gradient(135deg,#1d4ed8,#0ea5e9)!important}
+.cs-banner.g11{background:linear-gradient(135deg,#9f1239,#e11d48)!important}
+.cs-banner svg{stroke:#fff!important;opacity:.25!important}
+.cs-body button{background:#1e293b!important}
+#reels-player-overlay{flex-direction:column;background:#09090b}
+#reels-stage{flex:1;min-height:0}
+#reels-video-wrap{--r:.5625;width:min(94vw,calc((100dvh - 170px)*var(--r)))!important;aspect-ratio:var(--r)!important}
+#reels-player-overlay>div:last-child{position:static;transform:none;flex-direction:row;justify-content:center;padding:10px 8px calc(14px + env(safe-area-inset-bottom));margin:0}
+#reels-native-controls{flex-direction:row}
+#reels-native-controls>div:first-child{flex-direction:row;padding:6px 12px}
+#reels-bar{width:min(94vw,420px);height:4px;border-radius:9px;background:#ffffff26;margin-top:8px}
+#reels-bar i{display:block;height:100%;width:0;border-radius:9px;background:#e11d48}
+.yr{font:700 11px inherit;padding:.4rem .6rem;border-radius:.5rem;background:#1e1b4b;color:#fff;border:1px solid #6366f1}
+</style>
+<script>
+(function(){
+function label(){
+ ['schedule-section-title','txt-sidebar-schedule'].forEach(function(id){var e=document.getElementById(id); if(e){var t=e.textContent.replace(/202[67]/,activeYear); if(t!==e.textContent)e.textContent=t;}});
+ document.querySelectorAll('.yr').forEach(function(s){s.value=activeYear;});
+}
+['medium-toggle-student-si','medium-toggle-si'].forEach(function(id){
+ var b=document.getElementById(id); if(!b)return;
+ var s=document.createElement('select'); s.className='yr'; s.setAttribute('aria-label','Revision year');
+ s.innerHTML='<option value="2026">2026 Revision</option><option value="2027">2027 Revision</option>';
+ s.onchange=function(){activeYear=s.value; localStorage.setItem('mathlab_rev_year',activeYear); weeksData=pickWeeks(); setActiveMedium(activeMedium); label();};
+ b.parentNode.insertBefore(s,b);
+});
+['schedule-section-title','txt-sidebar-schedule'].forEach(function(id){var e=document.getElementById(id); if(e)new MutationObserver(label).observe(e,{childList:true,characterData:true,subtree:true});});
+label();
+var wrap=document.getElementById('reels-video-wrap'), v=document.getElementById('reels-video');
+var bar=document.createElement('div'); bar.id='reels-bar'; bar.innerHTML='<i></i>';
+document.getElementById('reels-stage').after(bar); bar.style.alignSelf='center';
+v.addEventListener('timeupdate',function(){bar.firstChild.style.width=(v.duration?v.currentTime/v.duration*100:0)+'%';});
+v.addEventListener('loadedmetadata',function(){if(v.videoHeight)wrap.style.setProperty('--r',v.videoWidth/v.videoHeight);});
+var load=window.loadReelsVideo;
+window.loadReelsVideo=function(){
+ var x=shortVideos[reelsCurrentIndex]||{}, yt=extractYouTubeId(x.url||'');
+ wrap.style.setProperty('--r', yt&&!/shorts\//.test(x.url)?1.7778:.5625);
+ bar.style.visibility=yt?'hidden':'visible'; bar.firstChild.style.width='0';
+ load();
+};
 })();
 </script>
 </body>
