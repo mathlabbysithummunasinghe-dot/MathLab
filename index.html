@@ -2729,6 +2729,8 @@ Answer: B</pre>
         let suppressCloudPush = false; // true while we're applying an incoming cloud update, so we don't immediately re-push it
         let appInitialized = false;    // true once initApp() has run at least once (so early snapshots don't call renderers too soon)
         let cloudDocRef = null;
+        // 2026 lessons live in their own documents (Firestore allows only 1 MB per document)
+        const weekDocs = { weeksDataSi: { id: 'weeksSi', synced: false, exists: false, last: '' }, weeksDataEn: { id: 'weeksEn', synced: false, exists: false, last: '' } };
         let hasSyncedFromCloud = false; // true only once this device has actually reached the server at least once — until then, pushes are blocked so a fresh/offline device can't overwrite everyone else's real data with its empty local defaults
         let authReadyPromise = null; // resolves once this device is signed in (even anonymously) — Firestore rules require this before allowing any read/write
         const CLOUD_SYNC_TIMEOUT_MS = 4000; // don't let a slow/offline connection block the app from loading
@@ -2820,8 +2822,19 @@ Answer: B</pre>
                     cloudDocRef.onSnapshot(doc => {
                         if (!doc.metadata.fromCache) hasSyncedFromCloud = true;
                         if (!doc.exists) return;
-                        applyCloudSnapshot(doc.data());
+                        const data = doc.data();
+                        Object.keys(weekDocs).forEach(k => { if (weekDocs[k].exists) { delete data[k]; if (k === 'weeksDataSi') delete data.weeksData; } });
+                        applyCloudSnapshot(data);
                     }, err => console.warn('Cloud sync listener error:', err));
+                    Object.entries(weekDocs).forEach(([key, w]) => {
+                        db.collection('moramaths').doc(w.id).onSnapshot(doc => {
+                            if (!doc.metadata.fromCache) w.synced = true;
+                            if (!doc.exists) return;
+                            w.exists = true;
+                            w.last = JSON.stringify(doc.data().weeks);
+                            applyCloudSnapshot({ [key]: doc.data().weeks });
+                        }, err => console.warn('Week sync error:', err));
+                    });
                 }).catch(err => {
                     console.warn('Anonymous sign-in failed — running in local-only (this device only) mode.', err);
                     firebaseReady = false;
@@ -2971,17 +2984,34 @@ if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
                 });
             }
             const payload = stripUndefinedDeep({
-                users: usersToPush, weeksDataSi, weeksDataEn, weeks27Si, weeks27En, zoomData, notifications, siteAssets, progressGraphConfig, goalsData,
+                users: usersToPush, weeks27Si, weeks27En, zoomData, notifications, siteAssets, progressGraphConfig, goalsData,
                 pastPapersData, contactData, studentMessages, songPlaylists, nextStudentIdSeq, shortVideos, classVideos: JSON.parse(localStorage.getItem('mathlab_class_videos') || '[]'),
                 updatedAt: Date.now()
             });
             try {
                 const kb = Math.round(new Blob([JSON.stringify(payload)]).size / 1024);
                 if (kb > 850 && currentUser && isAdminUser(currentUser)) showToast(`Cloud storage is almost full (${kb} KB of about 1024 KB). Export a backup.`, 'error');
-                cloudDocRef.set(payload, { merge: true }).catch(err => {
+                const fail = err => {
                     console.warn('Cloud sync push failed:', err);
-                    if (currentUser && isAdminUser(currentUser)) alert('Cloud save වුණේ නැහැ (' + kb + ' KB)\n' + (err.code || '') + ' ' + (err.message || err));
+                    if (currentUser && isAdminUser(currentUser)) alert('Cloud save වුණේ නැහැ\n' + (err.code || '') + ' ' + (err.message || err));
+                };
+                // Only an admin edits 2026 lessons. Write them first; remove the old copy
+                // from the main document only after the new documents are safely saved.
+                const isAdmin = currentUser && isAdminUser(currentUser);
+                const current = { weeksDataSi, weeksDataEn };
+                const writes = [];
+                if (isAdmin) Object.entries(weekDocs).forEach(([key, w]) => {
+                    const weeks = stripUndefinedDeep(current[key]), json = JSON.stringify(weeks);
+                    if (!w.synced || json === w.last) return;
+                    writes.push(db.collection('moramaths').doc(w.id).set({ weeks }).then(() => { w.exists = true; w.last = json; }));
                 });
+                Promise.all(writes).then(() => {
+                    if (isAdmin) Object.entries(weekDocs).forEach(([key, w]) => {
+                        if (w.exists) payload[key] = firebase.firestore.FieldValue.delete();
+                    });
+                    if (isAdmin && weekDocs.weeksDataSi.exists) payload.weeksData = firebase.firestore.FieldValue.delete();
+                    return cloudDocRef.set(payload, { merge: true });
+                }).catch(fail);
             } catch (err) {
                 console.warn('Cloud sync push failed (invalid data):', err);
             }
