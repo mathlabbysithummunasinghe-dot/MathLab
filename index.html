@@ -2978,7 +2978,10 @@ if (data.weeksDataSi || data.weeksDataEn || data.weeksData) {
             try {
                 const kb = Math.round(new Blob([JSON.stringify(payload)]).size / 1024);
                 if (kb > 850 && currentUser && isAdminUser(currentUser)) showToast(`Cloud storage is almost full (${kb} KB of about 1024 KB). Export a backup.`, 'error');
-                cloudDocRef.set(payload, { merge: true }).catch(err => console.warn('Cloud sync push failed:', err));
+                cloudDocRef.set(payload, { merge: true }).catch(err => {
+                    console.warn('Cloud sync push failed:', err);
+                    if (currentUser && isAdminUser(currentUser)) alert('Cloud save වුණේ නැහැ (' + kb + ' KB)\n' + (err.code || '') + ' ' + (err.message || err));
+                });
             } catch (err) {
                 console.warn('Cloud sync push failed (invalid data):', err);
             }
