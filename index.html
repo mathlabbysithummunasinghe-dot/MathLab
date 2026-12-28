@@ -1927,7 +1927,7 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
 <label>Interactive quiz / lesson (HTML file)<input type="file" id="ln-htmlfile" accept=".html,text/html"></label><label>හෝ HTML code එක paste කරන්න<textarea id="ln-html" rows="4"></textarea></label>
 <label>Release date &amp; time (හිස් නම් දැන්ම පේනවා)<input type="datetime-local" id="ln-at"></label>
 <button id="ca-add">Add lesson</button> <button id="ln-cancel" hidden>Cancel edit</button>
-<div id="sch"><b>තෝරපු class + month එක schedule කරන්න</b><input type="datetime-local" id="sch-start" aria-label="Start date"><button type="button" data-s="7">සතියෙන් සතියට</button><button type="button" data-s="0">මුළු මාසෙම එකවර</button></div><ul id="ca-videos"></ul></div>
+<div id="sch"><b>තෝරපු class + month එකේ schedule එක</b><label>මාසය open වෙන දවස<input type="datetime-local" id="sch-month"></label><label>Week 1 open වෙන දවස<input type="datetime-local" id="sch-w1"></label><label>Week 2 open වෙන දවස<input type="datetime-local" id="sch-w2"></label><label>Week 3 open වෙන දවස<input type="datetime-local" id="sch-w3"></label><label>Week 4 open වෙන දවස<input type="datetime-local" id="sch-w4"></label><label>Week 5 open වෙන දවස<input type="datetime-local" id="sch-w5"></label><button type="button" id="sch-save">Schedule save කරන්න</button><small>හිස්ව තියන ඒවට lock එකක් නැහැ.</small></div><ul id="ca-videos"></ul></div>
 <div class="ca-box" id="ac-box"><h3>Student access</h3><label>Student<select id="ca-student"></select></label><div class="ac-row"><label>Grade<select id="ac-g"><option value="">Grade තෝරන්න</option><option>8</option><option>9</option><option>10</option><option>11</option></select></label><label>Medium<select id="ac-m"><option value="si">සිංහල</option><option value="en">English</option></select></label></div><p>Access දෙන මාසය click කරන්න. ආයෙ click කළොත් අයින් වෙනවා.</p><div id="ac-months"></div><ul id="ca-access"></ul></div>
 </div>
 <!-- DASHBOARD (default landing view — just the at-a-glance stats, everything else lives behind its own sidebar link now) -->
@@ -7798,6 +7798,8 @@ weeksData = pickWeeks();
       var m='2027-'+String(i+1).padStart(2,'0'), ok=admin||mine.indexOf(m)>-1, inMonth=list.filter(function(v){return v.month===m;});
       var b=document.createElement('button'); b.type='button'; b.className='mc'+(ok?'':' locked');
       b.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i><strong>'+name+'</strong><span>'+(!ok?'🔒 Locked':inMonth.length?'පාඩම් '+inMonth.length+' · බලන්න →':'ළඟදීම')+'</span>';
+      var at=monthRec(open,m).at;
+      if(!admin&&at&&Date.now()<new Date(at).getTime()) b.querySelector('span').textContent='Coming soon';
       if(!ok) b.dataset.ask=m;
       else b.onclick=function(e){e.stopPropagation(); grid.hidden=true; page.innerHTML='<button type="button" class="mc-back">← මාස</button><h3>'+name+' 2027</h3>';
         page.firstChild.onclick=function(ev){ev.stopPropagation(); [].slice.call(page.querySelectorAll('.wk-item')).forEach(function(n){n.hidden=true;}); page.hidden=true; grid.hidden=false;};
@@ -7818,7 +7820,7 @@ weeksData = pickWeeks();
     var months=all.map(function(v){return v.month;}).filter(function(m,i,a){if(a.indexOf(m)!==i)return false; var mt=all.find(function(v){return v.meta&&v.month===m;}); return mt?mt.on:true;}).sort();
     box.innerHTML='<div><button data-x>Back</button><h2>'+CLS[id]+' · 2027</h2>'+(months.length?months.map(function(m){
       var ok=admin||mine.indexOf(m)>-1, label=new Date(m+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});
-      return '<details class="mon"><summary>'+label+' ('+list.filter(function(v){return v.month===m;}).length+' lessons)</summary>'+(ok?list.filter(function(v){return v.month===m;}).map(function(v){if(!admin&&waiting(v)) return '<p class="ln-wait">🔒 '+escapeHtml(v.title)+'<small>'+when(v)+' ට open වෙනවා</small></p>';if(v.html&&!v.url&&!v.pdf&&!(v.quiz||[]).length) return '<button class="ln-folder" data-view="'+v.id+'">📁 '+escapeHtml(v.title)+'</button>';
+      return '<details class="mon"><summary>'+label+' ('+list.filter(function(v){return v.month===m;}).length+' lessons)</summary>'+(ok?list.filter(function(v){return v.month===m;}).map(function(v){if(!admin&&waiting(v)) return '<p class="ln-wait">Coming soon</p>';if(v.html&&!v.url&&!v.pdf&&!(v.quiz||[]).length) return '<button class="ln-folder" data-view="'+v.id+'">📁 '+escapeHtml(v.title)+'</button>';
       return '<details class="ln-card"><summary>📁 '+escapeHtml(v.title)+'</summary>'+(v.url?player(v.url):'')+(v.pdf?'<a href="'+escapeHtml(encodeURI(v.pdf))+'" target="_blank" rel="noopener">PDF බාගන්න</a>':'')
       +(v.html?'<button class="ln-folder" data-view="'+v.id+'">▶ Interactive lesson</button>':'')
       +((v.quiz||[]).length?'<details><summary>Quiz ('+v.quiz.length+')'+(((me().classScores||{})[v.id])?', ඔබේ ලකුණු '+me().classScores[v.id].correct+'/'+me().classScores[v.id].total:'')+'</summary><div data-quiz="'+v.id+'">'+v.quiz.map(function(q,n){return '<fieldset><legend>'+escapeHtml(q.q)+'</legend>'+(q.img?'<img class="q-img" loading="lazy" alt="ප්‍රශ්නයේ රූපය" src="'+escapeHtml(encodeURI(q.img))+'">':'')+q.options.map(function(o,i){return '<label><input type="radio" name="q'+v.id+n+'" value="'+i+'"> '+escapeHtml(o)+'</label>';}).join('')+'</fieldset>';}).join('')+'<button data-check="'+v.id+'">පිළිතුරු බලන්න</button><output></output></div></details>':'')+'</details>';}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</details>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
@@ -7851,13 +7853,20 @@ weeksData = pickWeeks();
     localStorage.setItem('moramaths_users',JSON.stringify(users)); save(); drawClassAdmin();}
   function setVideos(v){localStorage.setItem('mathlab_class_videos',JSON.stringify(v)); save(); drawClassAdmin();}
   var editing='';
-  function waiting(v){return !!v.at&&!v.open&&Date.now()<new Date(v.at).getTime();}
-  function when(v){return new Date(v.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});}
-  $('sch').onclick=function(e){var step=e.target.dataset.s; if(step===undefined)return; var start=new Date($('sch-start').value);
-    if(isNaN(start)){showToast('පටන් ගන්න date එක දාන්න','error');return;}
-    var all=videos(), n=0; all.forEach(function(v){if(v.meta||v.cls!==$('ca-cls').value||v.month!==$('ca-month').value)return;
-      var d=new Date(start); d.setDate(d.getDate()+(+step)*((v.week||1)-1)); v.at=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); delete v.open; n++;});
-    if(!n){showToast('මේ month එකේ පාඩම් නැහැ','error');return;} setVideos(all); showToast('පාඩම් '+n+' schedule කළා','success');};
+  function monthRec(c,m){return videos().find(function(v){return v.meta&&v.cls===c&&v.month===m;})||{};}
+  function openAt(v){var r=monthRec(v.cls,v.month), t=[v.at||(r.weeks||{})[v.week||1], r.at].filter(Boolean).sort(); return t[t.length-1]||'';}
+  function waiting(v){var t=openAt(v); return !!t&&!v.open&&Date.now()<new Date(t).getTime();}
+  function nice(t){return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});}
+  function when(v){return nice(openAt(v));}
+  $('sch-save').onclick=function(){var c=$('ca-cls').value, m=$('ca-month').value, old=monthRec(c,m), weeks={};
+    for(var w=1;w<=5;w++) if($('sch-w'+w).value) weeks[w]=$('sch-w'+w).value;
+    var list=videos().filter(function(v){return !(v.meta&&v.cls===c&&v.month===m);});
+    list.forEach(function(v){if(!v.meta&&v.cls===c&&v.month===m){delete v.at; delete v.open;}});
+    list.push(Object.assign({on:true},old,{id:'m-'+c+'-'+m,cls:c,month:m,meta:true,at:$('sch-month').value,weeks:weeks}));
+    setVideos(list); showToast('Schedule save කළා','success');};
+  var shown='';
+  setInterval(function(){if(!currentUser||!isAdminUser(currentUser))return; var c=$('ca-cls').value, m=$('ca-month').value, k=c+'|'+m; if(k===shown)return; shown=k;
+    var r=monthRec(c,m); $('sch-month').value=r.at||''; for(var w=1;w<=5;w++) $('sch-w'+w).value=(r.weeks||{})[w]||'';},500);
   function pick(k){$('ca-cls').value=k; $('ln-cls').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k);}); if(currentUser) drawClassAdmin();}
   $('ln-cls').innerHTML=Object.keys(CLS).map(function(k){return '<button type="button" data-k="'+k+'">'+CLS[k]+'</button>';}).join('');
   $('ln-cls').onclick=function(e){if(e.target.dataset.k) pick(e.target.dataset.k);};
@@ -8161,7 +8170,7 @@ $('mn-grid').onclick=function(e){var b=e.target.closest('button'); if(!b)return;
 $('mn-on').onclick=function(){
   var c=$('ca-cls').value, m=$('ca-month').value, on=!info(m).on;
   var list=all().filter(function(v){return !(v.meta&&v.cls===c&&v.month===m);});
-  list.push({id:'m-'+c+'-'+m,cls:c,month:m,meta:true,on:on});
+  list.push(Object.assign({},all().find(function(v){return v.meta&&v.cls===c&&v.month===m;}),{id:'m-'+c+'-'+m,cls:c,month:m,meta:true,on:on}));
   localStorage.setItem('mathlab_class_videos',JSON.stringify(list)); cloudPush();
   if(!hasSyncedFromCloud) showToast('Saved on this device only. Check the connection and try again.','error'); else showToast(on?'Month activated':'Month hidden from students','success');
   drawClassAdmin();
@@ -8371,16 +8380,16 @@ addEventListener('message',function(e){
 #gr-panel p,#gr-panel .gr-bars small{color:#64748b!important}
 .gr-bars figure>div{background:#eef2ff!important}
 .gr-bars i{background:linear-gradient(#818cf8,#4f46e5)!important}
-#msg-fab{position:static!important;display:block;margin:0 0 1rem auto;box-shadow:none!important}
+#msg-fab{position:static!important;display:block;width:max-content;margin:.6rem auto 0;padding:.35rem .8rem!important;font-size:.72rem!important;font-weight:600!important;background:transparent!important;color:#4f46e5!important;border:1px solid #c7d2fe;box-shadow:none!important}
 #msg-fab[hidden]{display:none!important}
 #sch{display:grid;gap:.5rem;padding:.8rem;border-radius:.8rem;background:#eef2ff;color:#1e1b4b}
-#sch input{padding:.5rem;border-radius:.6rem}#sch button{padding:.6rem;border-radius:.6rem;background:#4f46e5;color:#fff;font-weight:800}
-.ln-wait{padding:.8rem;border:1px dashed #94a3b8;border-radius:.8rem;margin:.4rem 0;opacity:.75}.ln-wait small{display:block}
+#sch label{font-size:.8rem;font-weight:700}#sch input{display:block;width:100%;padding:.5rem;border-radius:.6rem}#sch button{padding:.6rem;border-radius:.6rem;background:#4f46e5;color:#fff;font-weight:800}
+.ln-wait{padding:.8rem;border:1px dashed #94a3b8;border-radius:.8rem;margin:.4rem 0;opacity:.75}.ln-wait{text-align:center;font-weight:700}.wk-item:has(.ln-wait)~.wk-item:has(.ln-wait){display:none}
 </style>
 <script>
 // one access screen: the old 2026 buttons now open Student access
 (function(){
-  var f=document.getElementById('msg-fab'), h=document.getElementById('progress-section').parentNode; h.insertBefore(f,h.firstChild);
+  var f=document.getElementById('msg-fab'), h=document.getElementById('footer-version-tag').parentNode; h.appendChild(f);
   var b=document.getElementById('bulk-access-date-input'), box=b&&b.parentNode; while(box&&!box.querySelector('#bulk-access-label')) box=box.parentNode; if(box) box.style.display='none';
   window.openAccessModal=function(name){showAdminSection('access'); var s=document.getElementById('ca-student'); s.value=name; if(s.onchange) s.onchange(); window.scrollTo(0,0);};
 })();
