@@ -7810,7 +7810,7 @@ weeksData = pickWeeks();
     'January February March April May June July August September October November December'.split(' ').forEach(function(name,i){
       var m='2027-'+String(i+1).padStart(2,'0'), ok=admin||mine.indexOf(m)>-1, inMonth=list.filter(function(v){return v.month===m;});
       var b=document.createElement('button'); b.type='button'; b.className='mc'+(ok?'':' locked');
-      b.innerHTML='<small>2027</small><strong>'+name+'</strong><span>'+(ok?'🔓 '+inMonth.length+' lessons':'🔒 Access අවශ්‍යයි')+'</span>';
+      b.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i><strong>'+name+'</strong><span>'+(!ok?'🔒 Locked':inMonth.length?'පාඩම් '+inMonth.length+' · බලන්න →':'ළඟදීම')+'</span>';
       if(!ok) b.dataset.ask=m;
       else b.onclick=function(e){e.stopPropagation(); grid.hidden=true; page.innerHTML='<button type="button" class="mc-back">← මාස</button><h3>'+name+' 2027</h3>';
         page.firstChild.onclick=function(ev){ev.stopPropagation(); [].slice.call(page.querySelectorAll('.wk-item')).forEach(function(n){n.hidden=true;}); page.hidden=true; grid.hidden=false;};
@@ -8272,6 +8272,19 @@ addEventListener('message',function(e){
 #cv button.mc-back{width:auto}
 #cv details.wk{margin:.7rem 0;padding:.8rem 1rem;background:#fff;color:#0f172a;border:1px solid #e2e5ef;border-radius:1rem}
 #cv details.wk>summary{font-weight:800;cursor:pointer}
+</style>
+<style>
+#cv>div:not(#ln-full){max-width:60rem;margin:0 auto;padding:1rem}
+#cv>div:not(#ln-full)>button[data-x]{width:auto!important;display:inline-block;align-self:flex-start;padding:.5rem 1.2rem;border-radius:99px;background:#fff;color:#0e0e10;border:1px solid #d9dce6}
+#cv>div:not(#ln-full)>h2{margin:.8rem 0 1.2rem;padding:1.3rem 1.5rem;border-radius:1.2rem;background:#0e0e10;color:#fff;border-left:8px solid #e3162f;font-size:1.5rem;font-weight:800}
+#cv .mc-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+#cv button.mc{position:relative;min-height:8rem;justify-content:flex-end;gap:.25rem;padding:1rem;background:#0e0e10;color:#fff;border:0;border-bottom:5px solid #e3162f;transition:transform .15s}
+#cv button.mc:hover{transform:translateY(-3px)}
+#cv button.mc i{position:absolute;top:.6rem;right:.9rem;font:800 2rem/1 sans-serif;color:#ffc400}
+#cv button.mc strong{font-size:1.15rem}#cv button.mc span{font-size:.78rem;opacity:.85}
+#cv button.mc.locked{background:#fff;color:#5b6275;border:1px solid #e2e5ef;border-bottom:5px solid #d9dce6}
+#cv button.mc.locked i{color:#d9dce6}
+@media(max-width:700px){#cv .mc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </body>
 </html>
