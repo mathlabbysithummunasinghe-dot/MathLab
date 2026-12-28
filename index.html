@@ -1912,7 +1912,7 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
 <div class="ca-box ln"><h3>1. Class එක තෝරන්න</h3>
 <div id="ln-cls" class="ln-chips"></div><input type="hidden" id="ca-cls">
 <h3>2. මාසය තෝරන්න</h3><input id="ca-month" type="hidden"><div id="mn-grid"></div><div id="mn-head"><b></b><button type="button" id="mn-on"></button></div>
-<h3>3. පාඩම add කරන්න</h3><label>Lesson title<input id="ca-title"></label>
+<h3>3. සතිය තෝරලා පාඩම add කරන්න</h3><label>Week<select id="ca-week"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option></select></label><label>Lesson title<input id="ca-title"></label>
 <label>Video link (YouTube or Drive)<input id="ca-url" type="url"></label><label class="ln-up">or upload a video<input type="file" accept="video/*" data-to="ca-url"></label>
 <label>PDF link<input id="ln-pdf" type="url"></label><label class="ln-up">or upload a PDF<input type="file" accept="application/pdf" data-to="ln-pdf"></label>
 <div hidden><div class="qb"><b>Add quiz questions</b>
@@ -7801,6 +7801,29 @@ weeksData = pickWeeks();
   function player(url){var y=extractYouTubeId(url), d=url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
     var src=y?'https://www.youtube-nocookie.com/embed/'+y:d?'https://drive.google.com/file/d/'+d[1]+'/preview':'';
     return src?'<iframe src="'+src+'" allow="fullscreen; encrypted-media" allowfullscreen></iframe>':'<a href="'+escapeHtml(encodeURI(url))+'" target="_blank" rel="noopener">Open video</a>';}
+  // class view: month cards, then weekly lessons inside a month
+  function monthCards(box,list,months,mine,admin){
+    var wrap=box.firstElementChild, nodes={};
+    [].slice.call(wrap.querySelectorAll(':scope > details.mon')).forEach(function(d,i){nodes[months[i]]=[].slice.call(d.children,1); d.remove();});
+    [].slice.call(wrap.children,2).forEach(function(n){n.remove();});
+    var grid=document.createElement('div'), page=document.createElement('div'); grid.className='mc-grid'; wrap.appendChild(grid); wrap.appendChild(page);
+    'January February March April May June July August September October November December'.split(' ').forEach(function(name,i){
+      var m='2027-'+String(i+1).padStart(2,'0'), ok=admin||mine.indexOf(m)>-1, inMonth=list.filter(function(v){return v.month===m;});
+      var b=document.createElement('button'); b.type='button'; b.className='mc'+(ok?'':' locked');
+      b.innerHTML='<small>2027</small><strong>'+name+'</strong><span>'+(ok?'🔓 '+inMonth.length+' lessons':'🔒 Access අවශ්‍යයි')+'</span>';
+      if(!ok) b.dataset.ask=m;
+      else b.onclick=function(e){e.stopPropagation(); grid.hidden=true; page.innerHTML='<button type="button" class="mc-back">← මාස</button><h3>'+name+' 2027</h3>';
+        page.firstChild.onclick=function(ev){ev.stopPropagation(); [].slice.call(page.querySelectorAll('.wk-item')).forEach(function(n){n.hidden=true;}); page.hidden=true; grid.hidden=false;};
+        page.hidden=false;
+        var have=nodes[m]||[], last=Math.max.apply(null,[4].concat(inMonth.map(function(v){return v.week||1;})));
+        for(var w=1;w<=last;w++){var sec=document.createElement('details'); sec.className='wk'; sec.innerHTML='<summary>Week '+w+'</summary>';
+          var count=0; inMonth.forEach(function(v,k){if((v.week||1)===w&&have[k]){var holder=document.createElement('div'); holder.className='wk-item'; holder.appendChild(have[k].cloneNode(true)); sec.appendChild(holder); count++;}});
+          if(!count) sec.insertAdjacentHTML('beforeend','<p>පාඩම් ළඟදීම එකතු වේ.</p>'); else sec.open=true;
+          page.appendChild(sec);}
+      };
+      grid.appendChild(b);
+    });
+  }
   window.openClass=function(id){
     open=id; var box=$('cv'); if(!box){box=document.createElement('div');box.id='cv';document.body.appendChild(box);}
     var admin=isAdminUser(currentUser), mine=((me().classAccess||{})[id])||[], list=videos().filter(function(v){return v.cls===id;});
@@ -7813,6 +7836,7 @@ weeksData = pickWeeks();
       +(v.html?'<button class="ln-folder" data-view="'+v.id+'">▶ Interactive lesson</button>':'')
       +((v.quiz||[]).length?'<details><summary>Quiz ('+v.quiz.length+')'+(((me().classScores||{})[v.id])?', ඔබේ ලකුණු '+me().classScores[v.id].correct+'/'+me().classScores[v.id].total:'')+'</summary><div data-quiz="'+v.id+'">'+v.quiz.map(function(q,n){return '<fieldset><legend>'+escapeHtml(q.q)+'</legend>'+(q.img?'<img class="q-img" loading="lazy" alt="ප්‍රශ්නයේ රූපය" src="'+escapeHtml(encodeURI(q.img))+'">':'')+q.options.map(function(o,i){return '<label><input type="radio" name="q'+v.id+n+'" value="'+i+'"> '+escapeHtml(o)+'</label>';}).join('')+'</fieldset>';}).join('')+'<button data-check="'+v.id+'">පිළිතුරු බලන්න</button><output></output></div></details>':'')+'</details>';}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</details>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
     window.drawMath(box);
+    monthCards(box,list,months,mine,admin);
     box.onclick=function(e){var b=e.target.closest('button'); if(!b)return;
       if(b.dataset.view){var l=list.find(function(x){return x.id===b.dataset.view;}), o=document.createElement('div'); o.id='ln-full';
         o.innerHTML='<header><b></b><button type="button" data-shut>✕ Close</button></header>'; o.querySelector('b').textContent=l.title;
@@ -7831,7 +7855,7 @@ weeksData = pickWeeks();
     document.querySelectorAll('.ca-cls').forEach(function(el){if(!el.options.length) el.innerHTML=Object.keys(CLS).map(function(k){return '<option value="'+k+'">'+CLS[k]+'</option>';}).join('');});
     var st=$('ca-student'), keep=st.value;
     st.innerHTML=users.filter(function(u){return !isAdminUser(u);}).map(function(u){return '<option value="'+escapeHtml(u.username)+'">'+escapeHtml(u.fullname+' ('+u.username+')')+'</option>';}).join(''); if(keep) st.value=keep;
-    $('ca-videos').innerHTML=videos().filter(function(v){return !v.meta&&v.cls===$('ca-cls').value&&v.month===$('ca-month').value;}).sort(function(a,b){return b.month.localeCompare(a.month);}).map(function(v){return '<li>'+v.month+': '+escapeHtml(v.title)+'<span><button data-edit="'+v.id+'">Edit</button> <button data-del="'+v.id+'">Delete</button></span></li>';}).join('')||'<li>No lessons in this class yet.</li>';
+    $('ca-videos').innerHTML=videos().filter(function(v){return !v.meta&&v.cls===$('ca-cls').value&&v.month===$('ca-month').value;}).sort(function(a,b){return b.month.localeCompare(a.month);}).map(function(v){return '<li>'+v.month+' · Week '+(v.week||1)+': '+escapeHtml(v.title)+'<span><button data-edit="'+v.id+'">Edit</button> <button data-del="'+v.id+'">Delete</button></span></li>';}).join('')||'<li>No lessons in this class yet.</li>';
     var u=users.find(function(x){return x.username===st.value;}), a=(u&&u.classAccess)||{};
     $('ca-access').innerHTML=Object.keys(a).map(function(k){return a[k].map(function(m){return '<li>'+CLS[k]+', '+m+'<button data-rm="'+k+'|'+m+'">Remove</button></li>';}).join('');}).join('')||'<li>No class access yet.</li>';
   };
@@ -7851,7 +7875,7 @@ weeksData = pickWeeks();
   function reset(){editing=''; ['ca-title','ca-url','ln-pdf','ln-quiz','ln-html'].forEach(function(i){$(i).value='';}); $('ca-add').textContent='Add lesson'; $('ln-cancel').hidden=true;}
   $('ln-cancel').onclick=reset;
   $('ca-add').onclick=function(){var quiz; try{quiz=parseQuiz($('ln-quiz').value);}catch(e){showToast(e.message,'error');return;}
-    var x={id:editing||uid(),cls:$('ca-cls').value,month:$('ca-month').value,title:$('ca-title').value.trim(),url:$('ca-url').value.trim(),pdf:$('ln-pdf').value.trim(),quiz:quiz,html:$('ln-html').value.trim()};
+    var x={id:editing||uid(),cls:$('ca-cls').value,month:$('ca-month').value,title:$('ca-title').value.trim(),url:$('ca-url').value.trim(),pdf:$('ln-pdf').value.trim(),quiz:quiz,html:$('ln-html').value.trim(),week:+$('ca-week').value};
     if(!x.title&&x.html){var tt=new DOMParser().parseFromString(x.html,'text/html').title; x.title=tt.split('|').pop().trim()||'Interactive lesson';}
     if(!x.title){showToast('Lesson title එක දාන්න','error');return;}
     if(!x.month||!(x.url||x.pdf||x.html||quiz.length)){showToast('Video, PDF හෝ HTML file එකක් දාන්න','error');return;}
@@ -7875,7 +7899,7 @@ weeksData = pickWeeks();
   $('ln-htmlfile').onchange=function(){var f=this.files[0]; if(!f)return; if(f.size>300000){showToast('HTML file is too large (max 300KB)','error');this.value='';return;} f.text().then(function(t){$('ln-html').value=t; showToast('Quiz file loaded. Press Add lesson.','success');}); this.value='';};
   $('ca-videos').onclick=function(e){var d=e.target.dataset;
     if(d.del&&confirm('Delete this lesson?')) setVideos(videos().filter(function(v){return v.id!==d.del;}));
-    if(d.edit){var v=videos().find(function(x){return x.id===d.edit;}); editing=v.id; $('ca-month').value=v.month; $('ca-title').value=v.title; $('ca-url').value=v.url||''; $('ln-pdf').value=v.pdf||''; $('ln-html').value=v.html||'';
+    if(d.edit){var v=videos().find(function(x){return x.id===d.edit;}); editing=v.id; $('ca-week').value=v.week||1; $('ca-month').value=v.month; $('ca-title').value=v.title; $('ca-url').value=v.url||''; $('ln-pdf').value=v.pdf||''; $('ln-html').value=v.html||'';
       $('ln-quiz').value=(v.quiz||[]).map(function(q){return [q.q].concat(q.img?['img: '+q.img]:[],q.options.map(function(o,i){return (i===q.correct?'*':'')+o;})).join('\n');}).join('\n\n');
       $('ca-add').textContent='Save changes'; $('ln-cancel').hidden=false; $('ca-title').focus();}};
   $('ca-access').onclick=function(e){var r=e.target.dataset.rm; if(r){var x=r.split('|'); setAccess(x[0],x[1],false);}};
@@ -8085,6 +8109,7 @@ studio.onclick=function(){showAdminSection(tab);};
 var tabs=[['classes','Lessons','Class එකයි මාසයයි තෝරලා lesson add කරන්න'],
  ['access','Student access','Student ගේ grade එකට අදාළ මාස වලට access දෙන්න'],
  ['rev27','2027 revision','2027 Revision: මාසයක් තෝරලා lessons add කරන්න'],
+ ['messages','Messages','Students ලාගේ messages සහ quiz results'],
  ['shortvideos','Short videos','Short video එකක් upload හෝ link කිරීම'],
  ['weeks','2026 (පරණ)','2026 සති සහ පාඩම් edit, lock, delete කිරීම']], tab='classes';
 var bar=document.createElement('div'); bar.id='cs-studio'; bar.hidden=true;
@@ -8202,27 +8227,33 @@ bar.onclick=function(e){var b=e.target.closest('button'); if(!b)return; var g=b.
 #ac-months button[aria-pressed="true"]{background:#047857;color:#fff}
 </style>
 <script>
-// marks sent by an interactive lesson inside a 2027 class
+// attempts and marks for interactive quizzes (3 attempts, best mark kept)
 addEventListener('message',function(e){
-  var d=e.data; if(!d||d.type!=='mathlab-score'||!currentUser||isAdminUser(currentUser))return;
+  var d=e.data; if(!d||(d.type!=='mathlab-start'&&d.type!=='mathlab-score')||!currentUser)return;
   var f=[].find.call(document.querySelectorAll('#cv iframe[data-lesson]'),function(x){return x.contentWindow===e.source;});
-  var c=Number(d.correct), t=Number(d.total);
-  if(!f||!Number.isInteger(c)||!Number.isInteger(t)||t<1||c<0||c>t)return;
+  if(!f)return;
+  if(isAdminUser(currentUser)){ if(d.type==='mathlab-start') e.source.postMessage({type:'mathlab-go',attempt:1},'*'); return; }
   var u=users.find(function(x){return x.username===currentUser.username;})||currentUser, id=f.dataset.lesson;
-  u.classScores=u.classScores||{};
-  if(u.classScores[id]) return; // first attempt counts
-  u.classScores[id]={correct:c,total:t,date:Date.now()};
-  currentUser.classScores=u.classScores;
-  localStorage.setItem('moramaths_users',JSON.stringify(users));
-  localStorage.setItem('moramaths_current_user',JSON.stringify(currentUser));
-  // tell the admin, as a message from this student
-  var wrong=Array.isArray(d.wrong)?d.wrong.filter(function(n){return Number.isInteger(n)&&n>0&&n<=t;}):null;
+  u.classScores=u.classScores||{}; u.classTries=u.classTries||{};
+  var tries=u.classTries[id]||(u.classScores[id]?1:0);
+  function keep(){currentUser.classScores=u.classScores; currentUser.classTries=u.classTries;
+    localStorage.setItem('moramaths_users',JSON.stringify(users)); localStorage.setItem('moramaths_current_user',JSON.stringify(currentUser)); cloudPush();}
+  if(d.type==='mathlab-start'){
+    if(tries>=3){e.source.postMessage({type:'mathlab-denied'},'*');return;}
+    u.classTries[id]=tries+1; f.dataset.open=tries+1; keep();
+    e.source.postMessage({type:'mathlab-go',attempt:tries+1},'*'); return;
+  }
+  var c=Number(d.correct), t=Number(d.total), n=Number(f.dataset.open);
+  if(!n||!Number.isInteger(c)||!Number.isInteger(t)||t<1||c<0||c>t)return;
+  delete f.dataset.open;
+  var old=u.classScores[id];
+  if(!old||c/t>old.correct/old.total) u.classScores[id]={correct:c,total:t,date:Date.now()};
+  var wrong=(Array.isArray(d.wrong)?d.wrong:[]).filter(function(x){return Number.isInteger(x)&&x>0&&x<=t;});
   var lesson=JSON.parse(localStorage.getItem('mathlab_class_videos')||'[]').find(function(v){return v.id===id;});
-  var text='📊 Quiz: '+(lesson?lesson.title:'')+' | ලකුණු '+c+'/'+t+(wrong?' | වැරදුණු ප්‍රශ්න: '+(wrong.length?wrong.join(', '):'නැහැ'):'');
-  (studentMessages[u.username]=studentMessages[u.username]||[]).push({id:uid(),from:'student',text:text,date:Date.now()});
+  (studentMessages[u.username]=studentMessages[u.username]||[]).push({id:uid(),from:'student',date:Date.now(),
+    text:'📊 Quiz: '+(lesson?lesson.title:'')+' | Attempt '+n+'/3 | ලකුණු '+c+'/'+t+' | වැරදුණු ප්‍රශ්න: '+(wrong.length?wrong.join(', '):'නැහැ')});
   localStorage.setItem('moramaths_messages',JSON.stringify(studentMessages));
-  cloudPush();
-  showToast('ලකුණු '+c+'/'+t+' progress graph එකට එකතු වුණා','success');
+  keep(); showToast('ලකුණු '+c+'/'+t+' admin ට යැව්වා','success');
 });
 </script>
 <style>
@@ -8232,6 +8263,15 @@ addEventListener('message',function(e){
 #ln-full{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#fff}
 #ln-full header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem .8rem;border-bottom:1px solid #e2e5ef;color:#0f172a}
 #cv .ln-card iframe[srcdoc],#cv #ln-full iframe{flex:1;width:100%;height:100%;min-height:0;max-width:none;border:0;border-radius:0;aspect-ratio:auto}
+</style>
+<style>
+#cv .mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:1rem}
+#cv .mc-grid[hidden]{display:none}
+#cv button.mc{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;padding:1.1rem;border:0;border-radius:1.1rem;color:#fff;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);text-align:left}
+#cv button.mc strong{font-size:1.5rem}#cv button.mc.locked{background:#e2e5ef;color:#475569}
+#cv button.mc-back{width:auto}
+#cv details.wk{margin:.7rem 0;padding:.8rem 1rem;background:#fff;color:#0f172a;border:1px solid #e2e5ef;border-radius:1rem}
+#cv details.wk>summary{font-weight:800;cursor:pointer}
 </style>
 </body>
 </html>
