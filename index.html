@@ -7808,11 +7808,16 @@ weeksData = pickWeeks();
     var months=all.map(function(v){return v.month;}).filter(function(m,i,a){if(a.indexOf(m)!==i)return false; var mt=all.find(function(v){return v.meta&&v.month===m;}); return mt?mt.on:true;}).sort();
     box.innerHTML='<div><button data-x>Back</button><h2>'+CLS[id]+' · 2027</h2>'+(months.length?months.map(function(m){
       var ok=admin||mine.indexOf(m)>-1, label=new Date(m+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});
-      return '<details class="mon"><summary>'+label+' ('+list.filter(function(v){return v.month===m;}).length+' lessons)</summary>'+(ok?list.filter(function(v){return v.month===m;}).map(function(v){return '<article class="ln-card"><p>'+escapeHtml(v.title)+'</p>'+(v.url?player(v.url):'')+(v.pdf?'<a href="'+escapeHtml(encodeURI(v.pdf))+'" target="_blank" rel="noopener">PDF බාගන්න</a>':'')
-      +(v.html?'<iframe data-lesson="'+v.id+'" sandbox="allow-scripts allow-forms" loading="lazy" srcdoc="'+escapeHtml(v.html).replace(/"/g,'&quot;')+'"></iframe>':'')
-      +((v.quiz||[]).length?'<details><summary>Quiz ('+v.quiz.length+')'+(((me().classScores||{})[v.id])?', ඔබේ ලකුණු '+me().classScores[v.id].correct+'/'+me().classScores[v.id].total:'')+'</summary><div data-quiz="'+v.id+'">'+v.quiz.map(function(q,n){return '<fieldset><legend>'+escapeHtml(q.q)+'</legend>'+(q.img?'<img class="q-img" loading="lazy" alt="ප්‍රශ්නයේ රූපය" src="'+escapeHtml(encodeURI(q.img))+'">':'')+q.options.map(function(o,i){return '<label><input type="radio" name="q'+v.id+n+'" value="'+i+'"> '+escapeHtml(o)+'</label>';}).join('')+'</fieldset>';}).join('')+'<button data-check="'+v.id+'">පිළිතුරු බලන්න</button><output></output></div></details>':'')+'</article>';}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</details>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
+      return '<details class="mon"><summary>'+label+' ('+list.filter(function(v){return v.month===m;}).length+' lessons)</summary>'+(ok?list.filter(function(v){return v.month===m;}).map(function(v){if(v.html&&!v.url&&!v.pdf&&!(v.quiz||[]).length) return '<button class="ln-folder" data-view="'+v.id+'">📁 '+escapeHtml(v.title)+'</button>';
+      return '<details class="ln-card"><summary>📁 '+escapeHtml(v.title)+'</summary>'+(v.url?player(v.url):'')+(v.pdf?'<a href="'+escapeHtml(encodeURI(v.pdf))+'" target="_blank" rel="noopener">PDF බාගන්න</a>':'')
+      +(v.html?'<button class="ln-folder" data-view="'+v.id+'">▶ Interactive lesson</button>':'')
+      +((v.quiz||[]).length?'<details><summary>Quiz ('+v.quiz.length+')'+(((me().classScores||{})[v.id])?', ඔබේ ලකුණු '+me().classScores[v.id].correct+'/'+me().classScores[v.id].total:'')+'</summary><div data-quiz="'+v.id+'">'+v.quiz.map(function(q,n){return '<fieldset><legend>'+escapeHtml(q.q)+'</legend>'+(q.img?'<img class="q-img" loading="lazy" alt="ප්‍රශ්නයේ රූපය" src="'+escapeHtml(encodeURI(q.img))+'">':'')+q.options.map(function(o,i){return '<label><input type="radio" name="q'+v.id+n+'" value="'+i+'"> '+escapeHtml(o)+'</label>';}).join('')+'</fieldset>';}).join('')+'<button data-check="'+v.id+'">පිළිතුරු බලන්න</button><output></output></div></details>':'')+'</details>';}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</details>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
     window.drawMath(box);
     box.onclick=function(e){var b=e.target.closest('button'); if(!b)return;
+      if(b.dataset.view){var l=list.find(function(x){return x.id===b.dataset.view;}), o=document.createElement('div'); o.id='ln-full';
+        o.innerHTML='<header><b></b><button type="button" data-shut>✕ Close</button></header>'; o.querySelector('b').textContent=l.title;
+        var fr=document.createElement('iframe'); fr.setAttribute('sandbox','allow-scripts allow-forms'); fr.dataset.lesson=l.id; fr.srcdoc=l.html; o.appendChild(fr); box.appendChild(o); return;}
+      if(b.hasAttribute('data-shut')){$('ln-full').remove(); return;}
       if(b.dataset.check){var v=list.find(function(x){return x.id===b.dataset.check;}), w=b.parentNode, score=0;
         w.querySelectorAll('fieldset').forEach(function(f,n){var c=f.querySelector('input:checked'), right=v.quiz[n].correct; if(c&&+c.value===right) score++;
           f.querySelectorAll('label').forEach(function(l,i){l.style.color=i===right?'#047857':(c&&+c.value===i?'#be123c':'');});});
@@ -8210,9 +8215,23 @@ addEventListener('message',function(e){
   currentUser.classScores=u.classScores;
   localStorage.setItem('moramaths_users',JSON.stringify(users));
   localStorage.setItem('moramaths_current_user',JSON.stringify(currentUser));
+  // tell the admin, as a message from this student
+  var wrong=Array.isArray(d.wrong)?d.wrong.filter(function(n){return Number.isInteger(n)&&n>0&&n<=t;}):null;
+  var lesson=JSON.parse(localStorage.getItem('mathlab_class_videos')||'[]').find(function(v){return v.id===id;});
+  var text='📊 Quiz: '+(lesson?lesson.title:'')+' | ලකුණු '+c+'/'+t+(wrong?' | වැරදුණු ප්‍රශ්න: '+(wrong.length?wrong.join(', '):'නැහැ'):'');
+  (studentMessages[u.username]=studentMessages[u.username]||[]).push({id:uid(),from:'student',text:text,date:Date.now()});
+  localStorage.setItem('moramaths_messages',JSON.stringify(studentMessages));
   cloudPush();
   showToast('ලකුණු '+c+'/'+t+' progress graph එකට එකතු වුණා','success');
 });
 </script>
+<style>
+#cv .ln-folder{display:block;width:100%;text-align:left;margin:.5rem 0;padding:1rem;border-radius:1rem;background:#fff;color:#0f172a;border:1px solid #e2e5ef;font-weight:800}
+#cv details.ln-card{display:block}#cv details.ln-card>summary{font-weight:800;cursor:pointer}
+#cv>#ln-full{max-width:none;width:auto;margin:0;padding:0}
+#ln-full{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#fff}
+#ln-full header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem .8rem;border-bottom:1px solid #e2e5ef;color:#0f172a}
+#cv .ln-card iframe[srcdoc],#cv #ln-full iframe{flex:1;width:100%;height:100%;min-height:0;max-width:none;border:0;border-radius:0;aspect-ratio:auto}
+</style>
 </body>
 </html>
