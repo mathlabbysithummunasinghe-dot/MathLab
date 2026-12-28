@@ -2138,6 +2138,7 @@ header a[class*="bg-gradient"],header div[class*="bg-gradient"],header button[cl
                         <button onclick="clearAllMessageThreads()" class="text-[10px] font-bold text-slate-500 hover:text-rose-400 transition cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-broom"></i> Clear all conversations</button>
                     </div>
                     <div class="bg-[#0f0c1a] border border-slate-800 p-5 rounded-2xl shadow-inner grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2 flex gap-2"><select id="msg-to" aria-label="Student" class="flex-1 min-w-0 bg-[#161224] border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"></select><button type="button" id="msg-new" class="shrink-0 bg-indigo-600 text-white rounded-xl px-4 text-xs font-bold">✉ Message</button></div>
                         <div id="admin-messages-inbox" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
                         <div id="admin-message-thread-wrap" class="hidden flex flex-col">
                             <div class="flex items-center justify-between gap-2 mb-2">
@@ -5265,32 +5266,13 @@ localStorage.setItem('mathlab_weeks27_en', JSON.stringify(weeks27En));
            scope: 'all' includes every attempted quiz; a numeric string restricts to
            quizzes belonging to that week index only (the "paper" an admin picked). */
         function buildProgressChartData(user, scope) {
-            if (!user || !user.quizScores) return { labels: [], data: [] };
+            if (!user) return { labels: [], data: [] };
             const weekFilter = (scope && scope !== 'all') ? Number(scope) : null;
             const points = [];
-            weeksData.forEach((w, wi) => {
-                if (weekFilter !== null && wi !== weekFilter) return;
-                // Collect every scored quiz within this week, then plot ONE point per
-                // week that is the average of all of them — so as more quizzes get
-                // added to a week over time, the graph still shows a single, readable
-                // per-week trend line instead of one point per individual quiz.
-                let pctSum = 0, count = 0, lastDate = 0;
-                (w.lessons || []).forEach(l => {
-                    const score = user.quizScores[l.id];
-                    if (!score || !score.total) return;
-                    pctSum += (score.correct / score.total) * 100;
-                    count++;
-                    if ((score.date || 0) > lastDate) lastDate = score.date || 0;
-                });
-                if (count === 0) return;
-                points.push({
-                    label: `Week ${w.week}`,
-                    pct: Math.round(pctSum / count),
-                    date: lastDate,
-                    order: wi
-                });
-            });
-            points.sort((a, b) => a.order - b.order);
+            // 2026 revision marks are no longer plotted; paper tests first
+            Object.values(user.testMarks || {}).sort((a, b) => a.date.localeCompare(b.date))
+                .forEach(t => points.push({ label: t.title, pct: Math.round(t.mark / t.max * 100) }));
+            
             // 2027 class lesson marks, oldest first
             const titles = {};
             JSON.parse(localStorage.getItem('mathlab_class_videos') || '[]').forEach(v => { titles[v.id] = v.title; });
@@ -7854,7 +7836,7 @@ weeksData = pickWeeks();
     if(!currentUser||!isAdminUser(currentUser))return;
     document.querySelectorAll('.ca-cls').forEach(function(el){if(!el.options.length) el.innerHTML=Object.keys(CLS).map(function(k){return '<option value="'+k+'">'+CLS[k]+'</option>';}).join('');});
     var st=$('ca-student'), keep=st.value;
-    st.innerHTML=users.filter(function(u){return !isAdminUser(u);}).map(function(u){return '<option value="'+escapeHtml(u.username)+'">'+escapeHtml(u.fullname+' ('+u.username+')')+'</option>';}).join(''); if(keep) st.value=keep;
+    st.innerHTML=users.filter(function(u){return !isAdminUser(u);}).map(function(u){return '<option value="'+escapeHtml(u.username)+'">'+escapeHtml(u.fullname+' · '+(u.email||u.username))+'</option>';}).join(''); if(keep) st.value=keep;
     $('ca-videos').innerHTML=videos().filter(function(v){return !v.meta&&v.cls===$('ca-cls').value&&v.month===$('ca-month').value;}).sort(function(a,b){return b.month.localeCompare(a.month);}).map(function(v){return '<li>'+v.month+' · Week '+(v.week||1)+': '+escapeHtml(v.title)+'<span><button data-edit="'+v.id+'">Edit</button> <button data-del="'+v.id+'">Delete</button></span></li>';}).join('')||'<li>No lessons in this class yet.</li>';
     var u=users.find(function(x){return x.username===st.value;}), a=(u&&u.classAccess)||{};
     $('ca-access').innerHTML=Object.keys(a).map(function(k){return a[k].map(function(m){return '<li>'+CLS[k]+', '+m+'<button data-rm="'+k+'|'+m+'">Remove</button></li>';}).join('');}).join('')||'<li>No class access yet.</li>';
@@ -8109,6 +8091,7 @@ studio.onclick=function(){showAdminSection(tab);};
 var tabs=[['classes','Lessons','Class එකයි මාසයයි තෝරලා lesson add කරන්න'],
  ['access','Student access','Student ගේ grade එකට අදාළ මාස වලට access දෙන්න'],
  ['rev27','2027 revision','2027 Revision: මාසයක් තෝරලා lessons add කරන්න'],
+ ['marks','Test marks','Paper test වල ලකුණු add කිරීම'],
  ['messages','Messages','Students ලාගේ messages සහ quiz results'],
  ['shortvideos','Short videos','Short video එකක් upload හෝ link කිරීම'],
  ['weeks','2026 (පරණ)','2026 සති සහ පාඩම් edit, lock, delete කිරීම']], tab='classes';
@@ -8282,9 +8265,91 @@ addEventListener('message',function(e){
 #cv button.mc:hover{transform:translateY(-3px)}
 #cv button.mc i{position:absolute;top:.6rem;right:.9rem;font:800 2rem/1 sans-serif;color:#ffc400}
 #cv button.mc strong{font-size:1.15rem}#cv button.mc span{font-size:.78rem;opacity:.85}
-#cv button.mc.locked{background:#fff;color:#5b6275;border:1px solid #e2e5ef;border-bottom:5px solid #d9dce6}
-#cv button.mc.locked i{color:#d9dce6}
+#cv button.mc.locked{background:#2a2b31;color:#b4b7c2;border:0;border-bottom:5px solid #4a4c55}
+#cv button.mc.locked i{color:#5c5f69}
 @media(max-width:700px){#cv .mc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<button type="button" id="msg-fab" hidden></button>
+<style>#msg-fab{position:fixed;right:1rem;bottom:1rem;z-index:40;padding:.8rem 1.1rem;border-radius:99px;background:#e3162f;color:#fff;font-weight:800;font-size:.85rem;box-shadow:0 8px 20px #0004;cursor:pointer}#msg-fab[hidden]{display:none}</style>
+<script>
+(function(){
+  var fab=document.getElementById('msg-fab'), sel=document.getElementById('msg-to'), last='';
+  fab.onclick=function(){sidebarAction('contact'); setTimeout(function(){var i=document.getElementById('my-message-input'); if(i){i.scrollIntoView({block:'center'}); i.focus();}},200);};
+  document.getElementById('msg-new').onclick=function(){if(sel.value) startMessageWithStudent(sel.value);};
+  setInterval(function(){
+    var student=currentUser&&!isAdminUser(currentUser);
+    fab.hidden=!student;
+    if(student){var n=getUnreadAdminMessageCount(currentUser.username); fab.textContent='💬 Admin ට message'+(n?' ('+n+')':''); return;}
+    var list=users.filter(function(u){return !isAdminUser(u);}), html=list.map(function(u){return '<option value="'+escapeHtml(u.username)+'">'+escapeHtml(u.fullname+' · '+(u.email||u.username))+'</option>';}).join('');
+    if(html!==last){var v=sel.value; sel.innerHTML=last=html; if(v) sel.value=v;}
+  },1000);
+})();
+</script>
+<script>
+// paper test marks (admin) and separate progress graphs (student)
+(function(){
+  var TYPES={weekly:'Weekly tests',month:'Month end tests',special:'Special tests'};
+  var $=function(i){return document.getElementById(i);};
+  var sec=document.createElement('div'); sec.className='admin-section hidden'; sec.dataset.section='marks';
+  sec.innerHTML='<div id="tm"><label>Saved tests<select id="tm-saved"></select></label><div class="tm-row"><label>Grade<select id="tm-g"><option>8</option><option>9</option><option>10</option><option>11</option></select></label><label>Test type<select id="tm-type"><option value="weekly">Weekly test</option><option value="month">Month end test</option><option value="special">Special test</option></select></label><label>Test name<input id="tm-title" maxlength="40" placeholder="Week 1"></label><label>Date<input id="tm-date" type="date"></label><label>Out of<input id="tm-max" type="number" min="1" value="100"></label></div><div id="tm-list"></div><div class="tm-btns"><button type="button" id="tm-save">Save marks</button><button type="button" id="tm-del">Delete this test</button></div></div>';
+  var ref=document.querySelector('.admin-section[data-section="messages"]'); ref.parentNode.insertBefore(sec,ref);
+  function students(){return users.filter(function(u){return !isAdminUser(u)&&String(u.grade)===$('tm-g').value;});}
+  function key(){return [$('tm-g').value,$('tm-type').value,$('tm-title').value.trim().toLowerCase(),$('tm-date').value].join('|').replace(/[.#$\/\[\]]/g,'-');}
+  function savedList(){var all={}; users.forEach(function(u){Object.entries(u.testMarks||{}).forEach(function(e){all[e[0]]=e[1];});});
+    $('tm-saved').innerHTML='<option value="">+ New test</option>'+Object.entries(all).sort(function(a,b){return b[1].date.localeCompare(a[1].date);}).map(function(e){return '<option value="'+escapeHtml(e[0])+'">'+escapeHtml('Grade '+e[0].split('|')[0]+' · '+TYPES[e[1].type]+' · '+e[1].title+' · '+e[1].date)+'</option>';}).join('');
+    $('tm-saved').value=all[key()]?key():''; return all;}
+  function list(){var k=key(), l=students();
+    $('tm-list').innerHTML=l.length?l.map(function(u){var m=(u.testMarks||{})[k]; return '<label class="tm-st"><span>'+escapeHtml(u.fullname)+'<small>'+escapeHtml(u.email||u.username)+'</small></span><input type="number" min="0" step="0.5" data-u="'+escapeHtml(u.username)+'" value="'+(m?m.mark:'')+'" placeholder="–"></label>';}).join(''):'<p>Grade '+$('tm-g').value+' students ලා නැහැ. Student access tab එකේ student ගේ grade එක set කරන්න.</p>';}
+  function load(){savedList(); list();}
+  ['tm-g','tm-type','tm-title','tm-date'].forEach(function(i){$(i).onchange=load;});
+  $('tm-saved').onchange=function(){var v=this.value; if(!v){$('tm-title').value=''; load(); return;}
+    var t=savedList()[v]; $('tm-g').value=v.split('|')[0]; $('tm-type').value=t.type; $('tm-title').value=t.title; $('tm-date').value=t.date; $('tm-max').value=t.max; load();};
+  function persist(msg){localStorage.setItem('moramaths_users',JSON.stringify(users)); cloudPush(); load(); showToast(msg,'success');}
+  $('tm-save').onclick=function(){var title=$('tm-title').value.trim(), date=$('tm-date').value, max=+$('tm-max').value;
+    if(!title||!date||!(max>0)){showToast('Test name, date සහ Out of දාන්න','error');return;}
+    var inputs=[].slice.call($('tm-list').querySelectorAll('input'));
+    if(inputs.some(function(i){return i.validity.badInput||(i.value!==''&&(+i.value<0||+i.value>max));})){showToast('ලකුණු 0 සහ '+max+' අතර විය යුතුයි','error');return;}
+    var k=key(), n=0;
+    inputs.forEach(function(i){var u=users.find(function(x){return x.username===i.dataset.u;}); if(!u)return; u.testMarks=u.testMarks||{};
+      if(i.value==='') delete u.testMarks[k]; else {u.testMarks[k]={type:$('tm-type').value,title:title,date:date,mark:+i.value,max:max}; n++;}});
+    persist('Students '+n+' දෙනෙක්ගේ ලකුණු save කළා');};
+  $('tm-del').onclick=function(){var b=this; if(!b.dataset.sure){b.dataset.sure=1; b.textContent='ඇත්තටම delete කරන්න?'; setTimeout(function(){delete b.dataset.sure; b.textContent='Delete this test';},4000); return;}
+    var k=key(); users.forEach(function(u){if(u.testMarks) delete u.testMarks[k];}); delete b.dataset.sure; b.textContent='Delete this test'; $('tm-title').value=''; persist('Test එක delete කළා');};
+  var show=window.showAdminSection; window.showAdminSection=function(k){show(k); if(k==='marks') load();};
+
+  // student graphs
+  var wrap=document.createElement('div'); wrap.id='gr-panel'; $('progress-section').appendChild(wrap); var last='';
+  setInterval(function(){
+    if(!currentUser||isAdminUser(currentUser)||$('progress-section').classList.contains('hidden'))return;
+    var u=users.find(function(x){return x.username===currentUser.username;})||currentUser;
+    var tests=Object.values(u.testMarks||{}).sort(function(a,b){return a.date.localeCompare(b.date);});
+    var titles={}; JSON.parse(localStorage.getItem('mathlab_class_videos')||'[]').forEach(function(v){titles[v.id]=v.title;});
+    var quiz=Object.entries(u.classScores||{}).filter(function(e){return titles[e[0]]&&e[1].total;}).sort(function(a,b){return a[1].date-b[1].date;}).map(function(e){return {title:titles[e[0]],mark:e[1].correct,max:e[1].total};});
+    function card(name,rows){return '<section><h3>'+name+'</h3>'+(rows.length?'<div class="gr-bars">'+rows.map(function(r){var p=Math.round(r.mark/r.max*100); return '<figure><b>'+p+'%</b><div><i style="height:'+p+'%"></i></div><figcaption>'+escapeHtml(r.title)+'<small>'+r.mark+'/'+r.max+'</small></figcaption></figure>';}).join('')+'</div>':'<p>තවම ලකුණු නැහැ.</p>')+'</section>';}
+    var html=Object.keys(TYPES).map(function(t){return card(TYPES[t],tests.filter(function(x){return x.type===t;}));}).join('')+card('Interactive quizzes',quiz);
+    if(html!==last) wrap.innerHTML=last=html;
+  },700);
+})();
+</script>
+<style>
+#progress-section>*:not(#gr-panel){display:none!important}
+#gr-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem}
+#gr-panel section{background:#0e0e10;color:#fff;border-radius:1.2rem;padding:1.2rem;min-width:0}
+#gr-panel h3{font-weight:800;border-left:5px solid #e3162f;padding-left:.6rem}
+#gr-panel p{color:#9a9da8;padding:2rem 0;text-align:center;font-size:.85rem}
+.gr-bars{display:flex;gap:.8rem;overflow-x:auto;padding-top:1rem}
+.gr-bars figure{flex:0 0 4.5rem;text-align:center;font-size:.75rem}
+.gr-bars figure>div{height:9rem;display:flex;align-items:flex-end;background:#22232a;border-radius:.5rem;margin:.3rem 0}
+.gr-bars i{display:block;width:100%;background:#ffc400;border-radius:.5rem}
+.gr-bars small{display:block;color:#9a9da8}
+#tm{display:grid;gap:.8rem;background:#fff;color:#0f172a;padding:1rem;border-radius:1rem}
+#tm label{display:block;font-size:.8rem;font-weight:700;min-width:0}
+#tm input,#tm select{display:block;width:100%;padding:.5rem;margin-top:.2rem;border:1px solid #d9dce6;border-radius:.6rem;background:#fff;color:#0f172a}
+.tm-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem}
+#tm .tm-st{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.4rem 0;border-bottom:1px solid #eceef5}
+.tm-st small{display:block;font-weight:400;color:#64748b}#tm .tm-st input{width:6rem;flex:none}
+.tm-btns{display:flex;gap:.6rem;flex-wrap:wrap}.tm-btns button{padding:.7rem 1.2rem;border-radius:.7rem;font-weight:800;background:#047857;color:#fff;cursor:pointer}
+#tm-del{background:#be123c!important}
 </style>
 </body>
 </html>
