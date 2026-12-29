@@ -7789,7 +7789,7 @@ weeksData = pickWeeks();
     var src=y?'https://www.youtube-nocookie.com/embed/'+y:d?'https://drive.google.com/file/d/'+d[1]+'/preview':'';
     return src?'<iframe src="'+src+'" allow="fullscreen; encrypted-media" allowfullscreen></iframe>':'<a href="'+escapeHtml(encodeURI(url))+'" target="_blank" rel="noopener">Open video</a>';}
   // class view: month cards, then weekly lessons inside a month
-  function monthCards(box,list,months,mine,admin){
+  function monthCards(box,list,months,mine,admin,cid){
     var wrap=box.firstElementChild, nodes={};
     [].slice.call(wrap.querySelectorAll(':scope > details.mon')).forEach(function(d,i){nodes[months[i]]=[].slice.call(d.children,1); d.remove();});
     [].slice.call(wrap.children,2).forEach(function(n){n.remove();});
@@ -7798,7 +7798,7 @@ weeksData = pickWeeks();
       var m='2027-'+String(i+1).padStart(2,'0'), ok=admin||mine.indexOf(m)>-1, inMonth=list.filter(function(v){return v.month===m;});
       var b=document.createElement('button'); b.type='button'; b.className='mc'+(ok?'':' locked');
       b.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i><strong>'+name+'</strong><span>'+(!ok?'🔒 Locked':inMonth.length?'පාඩම් '+inMonth.length+' · බලන්න →':'ළඟදීම')+'</span>';
-      var at=monthRec(open,m).at;
+      var at=monthRec(cid,m).at;
       if(!admin&&at&&Date.now()<new Date(at).getTime()) b.querySelector('span').textContent='Coming soon';
       if(!ok) b.dataset.ask=m;
       else b.onclick=function(e){e.stopPropagation(); grid.hidden=true; page.innerHTML='<button type="button" class="mc-back">← මාස</button><h3>'+name+' 2027</h3>';
@@ -7825,7 +7825,7 @@ weeksData = pickWeeks();
       +(v.html?'<button class="ln-folder" data-view="'+v.id+'">▶ Interactive lesson</button>':'')
       +((v.quiz||[]).length?'<details><summary>Quiz ('+v.quiz.length+')'+(((me().classScores||{})[v.id])?', ඔබේ ලකුණු '+me().classScores[v.id].correct+'/'+me().classScores[v.id].total:'')+'</summary><div data-quiz="'+v.id+'">'+v.quiz.map(function(q,n){return '<fieldset><legend>'+escapeHtml(q.q)+'</legend>'+(q.img?'<img class="q-img" loading="lazy" alt="ප්‍රශ්නයේ රූපය" src="'+escapeHtml(encodeURI(q.img))+'">':'')+q.options.map(function(o,i){return '<label><input type="radio" name="q'+v.id+n+'" value="'+i+'"> '+escapeHtml(o)+'</label>';}).join('')+'</fieldset>';}).join('')+'<button data-check="'+v.id+'">පිළිතුරු බලන්න</button><output></output></div></details>':'')+'</details>';}).join(''):'<p>මේ මාසයට access නැත.</p><button data-ask="'+label+'">Access ඉල්ලන්න</button>')+'</details>';}).join(''):'<p>වීඩියෝ තවම එකතු කර නැත.</p>')+'</div>';
     window.drawMath(box);
-    monthCards(box,list,months,mine,admin);
+    monthCards(box,list,months,mine,admin,id);
     box.onclick=function(e){var b=e.target.closest('button'); if(!b)return;
       if(b.dataset.view){var l=list.find(function(x){return x.id===b.dataset.view;}), o=document.createElement('div'); o.id='ln-full';
         o.innerHTML='<header><b></b><button type="button" data-shut>✕ Close</button></header>'; o.querySelector('b').textContent=l.title;
@@ -8394,5 +8394,22 @@ addEventListener('message',function(e){
   window.openAccessModal=function(name){showAdminSection('access'); var s=document.getElementById('ca-student'); s.value=name; if(s.onchange) s.onchange(); window.scrollTo(0,0);};
 })();
 </script>
+<style>
+#gr-panel section{background:#fff;color:#17264a;border:1px solid #e2e5ef;border-top:6px solid #2457e6}
+#gr-panel section:nth-child(2){border-top-color:#7c3aed}#gr-panel section:nth-child(3){border-top-color:#e6337a}#gr-panel section:nth-child(4){border-top-color:#059669}
+#gr-panel h3{border-left:0;padding-left:0}#gr-panel p,.gr-bars small{color:#64748b}
+.gr-bars figure>div{background:#eef2fb}.gr-bars i{background:#2457e6}
+#gr-panel section:nth-child(2) i{background:#7c3aed}#gr-panel section:nth-child(3) i{background:#e6337a}#gr-panel section:nth-child(4) i{background:#059669}
+#cv>div:not(#ln-full)>h2{background:linear-gradient(120deg,#2457e6,#7c3aed);border-left:0;color:#fff}
+#cv button.mc{background:linear-gradient(135deg,#2457e6,#06b6d4);border-bottom:0;color:#fff}
+#cv button.mc:nth-child(4n+2){background:linear-gradient(135deg,#7c3aed,#c084fc)}
+#cv button.mc:nth-child(4n+3){background:linear-gradient(135deg,#db2777,#fb7185)}
+#cv button.mc:nth-child(4n){background:linear-gradient(135deg,#047857,#34d399)}
+#cv button.mc i{color:#fff;opacity:.75}
+#cv button.mc.locked{background:#fff;color:#64748b;border:1px solid #e2e5ef}#cv button.mc.locked i{color:#cbd5e1;opacity:1}
+#msg-fab{position:static;padding:.55rem .8rem;border-radius:.75rem;box-shadow:none;white-space:nowrap;font-size:.75rem}
+@media(max-width:700px){#msg-fab{font-size:0;padding:.55rem .65rem}#msg-fab::before{content:'💬';font-size:1rem}}
+</style>
+<script>(function(){var f=document.getElementById('msg-fab'),b=document.getElementById('notif-bell-wrap'); if(f&&b){f.title='Admin ට message'; f.setAttribute('aria-label','Admin ට message'); b.parentNode.insertBefore(f,b);}})();</script>
 </body>
 </html>
